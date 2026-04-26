@@ -1,0 +1,2391 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>天龍江湖</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@300;400;500;700&family=Noto+Sans+TC:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg-deep:#080706;--bg-card:#0f0d09;--bg-panel:#141209;--bg-hover:#1a1710;
+  --border:rgba(180,140,60,0.18);--border-hi:rgba(200,160,60,0.45);
+  --gold:#c8922a;--gold-dim:#8a6015;--gold-hi:#e8b84b;
+  --red:#8b3030;--red-hi:#c04545;
+  --text:#d4c9b0;--text-dim:#8a7d65;--text-ghost:#4a4030;
+  --green:#3a6b40;--green-hi:#5a9b60;--blue:#2d5070;--blue-hi:#4d80aa;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:var(--bg-deep);color:var(--text);font-family:'Noto Sans TC',sans-serif;font-size:14px;height:100vh;overflow:hidden;display:flex;flex-direction:column;}
+.screen{display:none;width:100%;height:100%;}
+.screen.active{display:flex;}
+
+/* SETUP */
+#screen-setup{flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(ellipse at 50% 30%,#1a130a 0%,#080706 70%);overflow-y:auto;padding:40px 20px;}
+.setup-logo{text-align:center;margin-bottom:32px;}
+.setup-logo h1{font-family:'Noto Serif TC',serif;font-size:3rem;font-weight:700;color:var(--gold-hi);letter-spacing:0.3em;text-shadow:0 0 40px rgba(200,160,60,0.4);}
+.setup-logo p{color:var(--text-dim);font-size:0.85rem;letter-spacing:0.2em;margin-top:6px;}
+.setup-logo .divider{width:200px;height:1px;background:linear-gradient(90deg,transparent,var(--gold-dim),transparent);margin:14px auto;}
+.setup-box{background:var(--bg-card);border:1px solid var(--border);border-radius:4px;width:100%;max-width:640px;padding:24px 28px;margin-bottom:14px;}
+.setup-section-title{font-family:'Noto Serif TC',serif;font-size:0.78rem;color:var(--gold);letter-spacing:0.25em;margin-bottom:16px;display:flex;align-items:center;gap:10px;}
+.setup-section-title::after{content:'';flex:1;height:1px;background:var(--border);}
+.form-row{display:flex;gap:12px;margin-bottom:12px;align-items:center;}
+.form-row label{color:var(--text-dim);font-size:0.8rem;min-width:70px;}
+.form-row input,.form-row select{flex:1;background:var(--bg-panel);border:1px solid var(--border);border-radius:3px;color:var(--text);font-family:'Noto Sans TC',sans-serif;font-size:0.85rem;padding:7px 10px;outline:none;transition:border-color 0.2s;}
+.form-row input:focus,.form-row select:focus{border-color:var(--gold-dim);}
+.form-row select option{background:#1a1710;}
+.age-picker{display:flex;gap:10px;flex:1;}
+.age-btn{flex:1;background:var(--bg-panel);border:1px solid var(--border);border-radius:3px;color:var(--text-dim);font-family:'Noto Sans TC',sans-serif;font-size:0.85rem;padding:7px;cursor:pointer;text-align:center;transition:all 0.15s;}
+.age-btn:hover{border-color:var(--gold-dim);color:var(--text);}
+.age-btn.sel{border-color:var(--gold);color:var(--gold-hi);background:rgba(200,140,40,0.08);}
+.origin-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px;}
+.origin-tag{background:var(--bg-panel);border:1px solid var(--border);border-radius:3px;padding:8px 12px;font-size:0.82rem;color:var(--text-dim);cursor:pointer;transition:all 0.15s;display:flex;align-items:center;gap:7px;}
+.origin-tag:hover{border-color:var(--gold-dim);color:var(--text);}
+.origin-tag.sel{border-color:var(--gold);color:var(--gold-hi);background:rgba(200,140,40,0.08);}
+.origin-label{font-size:0.75rem;color:var(--text-ghost);margin-bottom:6px;margin-top:14px;}
+.api-row{display:flex;gap:8px;}
+.api-row select{flex:0 0 130px;}
+.api-row input{flex:1;font-family:monospace;font-size:0.8rem;}
+.btn-start{width:100%;max-width:640px;padding:14px;background:linear-gradient(135deg,#7a4010,#c8922a,#7a4010);background-size:200% 100%;border:1px solid var(--gold-dim);border-radius:3px;color:#ffeebb;font-family:'Noto Serif TC',serif;font-size:1rem;font-weight:500;letter-spacing:0.3em;cursor:pointer;transition:all 0.3s;margin-top:8px;}
+.btn-start:hover{background-position:100% 0;box-shadow:0 0 20px rgba(200,140,40,0.3);}
+
+/* GAME */
+#screen-game{flex-direction:column;height:100vh;overflow:hidden;}
+.topbar{background:var(--bg-card);border-bottom:1px solid var(--border);padding:0 16px;height:38px;display:flex;align-items:center;gap:0;flex-shrink:0;}
+.topbar-title{font-family:'Noto Serif TC',serif;font-size:0.9rem;color:var(--gold-hi);letter-spacing:0.2em;margin-right:16px;}
+.topbar-sep{color:var(--text-ghost);margin:0 7px;font-size:0.7rem;}
+.topbar-item{font-size:0.75rem;color:var(--text-dim);}
+.topbar-right{margin-left:auto;display:flex;gap:8px;}
+.topbar-btn{background:transparent;border:1px solid var(--border);border-radius:3px;color:var(--text-dim);font-family:'Noto Sans TC',sans-serif;font-size:0.72rem;padding:3px 10px;cursor:pointer;transition:all 0.15s;}
+.topbar-btn:hover{border-color:var(--gold-dim);color:var(--text);}
+.game-body{display:flex;flex:1;overflow:hidden;}
+.panel-left{width:230px;min-width:230px;background:var(--bg-panel);border-right:1px solid var(--border);overflow-y:auto;overflow-x:hidden;display:flex;flex-direction:column;}
+.panel-left::-webkit-scrollbar{width:3px;}
+.panel-left::-webkit-scrollbar-thumb{background:var(--border);}
+.panel-center{flex:1;display:flex;flex-direction:column;overflow:hidden;background:var(--bg-deep);}
+.panel-right{width:240px;min-width:240px;background:var(--bg-panel);border-left:1px solid var(--border);display:flex;flex-direction:column;overflow:hidden;}
+.card{border-bottom:1px solid var(--border);padding:12px 14px;}
+.card-title{font-size:0.7rem;color:var(--gold);letter-spacing:0.2em;margin-bottom:10px;display:flex;align-items:center;justify-content:space-between;}
+.char-name{font-family:'Noto Serif TC',serif;font-size:1.1rem;color:var(--text);font-weight:500;}
+.char-meta{font-size:0.72rem;color:var(--text-dim);margin-top:3px;line-height:1.6;white-space:pre-line;}
+.char-badges{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap;}
+.badge{font-size:0.68rem;padding:2px 8px;border-radius:2px;letter-spacing:0.05em;}
+.badge-realm{background:rgba(200,140,40,0.15);border:1px solid var(--gold-dim);color:var(--gold-hi);}
+.badge-karma-0{background:rgba(60,100,60,0.15);border:1px solid var(--green);color:var(--green-hi);}
+.badge-karma-1{background:rgba(140,100,20,0.15);border:1px solid #8a6015;color:#c8a035;}
+.badge-karma-2{background:rgba(139,48,48,0.15);border:1px solid var(--red);color:var(--red-hi);}
+.badge-karma-3{background:rgba(139,48,48,0.2);border:1px solid #8b3030;color:#c04545;}
+.badge-karma-4{background:rgba(80,20,20,0.3);border:1px solid #6a1010;color:#e05050;}
+.stat-bars{display:flex;flex-direction:column;gap:6px;margin-top:10px;}
+.stat-bar-row{display:flex;align-items:center;gap:6px;}
+.stat-bar-label{font-size:0.7rem;color:var(--text-dim);min-width:24px;}
+.stat-bar-bg{flex:1;height:5px;background:rgba(255,255,255,0.05);border-radius:3px;overflow:hidden;}
+.stat-bar-fill{height:100%;border-radius:3px;transition:width 0.4s ease;}
+.fill-hp{background:linear-gradient(90deg,#6b2020,#c04040);}
+.fill-neili{background:linear-gradient(90deg,#1a3d6b,#3d80c0);}
+.stat-bar-val{font-size:0.7rem;color:var(--text-dim);min-width:38px;text-align:right;}
+.combat-power{display:flex;align-items:center;justify-content:space-between;margin-top:8px;padding-top:8px;border-top:1px solid var(--border);}
+.cp-label{font-size:0.7rem;color:var(--text-dim);}
+.cp-val{font-size:1.1rem;font-family:'Noto Serif TC',serif;color:var(--gold-hi);font-weight:500;}
+.attr-list{display:flex;flex-direction:column;gap:5px;}
+.attr-row{display:flex;align-items:center;gap:6px;}
+.attr-name{font-size:0.72rem;color:var(--text-dim);min-width:28px;}
+.attr-bar-bg{flex:1;height:4px;background:rgba(255,255,255,0.05);border-radius:2px;overflow:hidden;}
+.attr-bar-fill{height:100%;background:linear-gradient(90deg,var(--gold-dim),var(--gold));border-radius:2px;transition:width 0.4s;}
+.attr-val{font-size:0.72rem;color:var(--text);min-width:24px;text-align:right;}
+.attr-mod{font-size:0.65rem;color:var(--text-ghost);min-width:24px;text-align:right;}
+.faction-list{display:flex;flex-direction:column;gap:7px;}
+.faction-row{display:flex;flex-direction:column;gap:3px;}
+.faction-top{display:flex;justify-content:space-between;align-items:center;}
+.faction-name{font-size:0.72rem;color:var(--text-dim);}
+.faction-val{font-size:0.72rem;color:var(--text);}
+.faction-bar-bg{height:3px;background:rgba(255,255,255,0.05);border-radius:2px;overflow:hidden;}
+.faction-bar-fill{height:100%;border-radius:2px;transition:width 0.4s;}
+.fb-shaolin{background:linear-gradient(90deg,#5a3a10,#c8922a);}
+.fb-gaibang{background:linear-gradient(90deg,#2a4a2a,#5a9b60);}
+.fb-xiaoyao{background:linear-gradient(90deg,#2a3a6a,#5a80c0);}
+.fb-dasong{background:linear-gradient(90deg,#4a3a10,#c8a020);}
+.fb-daliao{background:linear-gradient(90deg,#4a2020,#b04040);}
+.faction-level{font-size:0.63rem;color:var(--text-ghost);}
+
+/* KARMA PANEL */
+.karma-panel{padding:12px 14px;border-bottom:1px solid var(--border);}
+.karma-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;}
+.karma-title{font-size:0.7rem;color:var(--gold);letter-spacing:0.2em;}
+.karma-val-display{font-size:1rem;font-family:'Noto Serif TC',serif;color:var(--red-hi);}
+.karma-bar-bg{height:6px;background:rgba(255,255,255,0.05);border-radius:3px;overflow:hidden;margin-bottom:6px;}
+.karma-bar-fill{height:100%;border-radius:3px;transition:width 0.4s;}
+.karma-low{background:linear-gradient(90deg,#2a4a2a,#5a9b60);}
+.karma-mid{background:linear-gradient(90deg,#4a3a10,#c8a020);}
+.karma-high{background:linear-gradient(90deg,#6a2020,#c04040);}
+.karma-desc{font-size:0.68rem;color:var(--text-dim);line-height:1.5;}
+.karma-effects{margin-top:8px;display:flex;flex-direction:column;gap:4px;}
+.karma-effect-row{display:flex;justify-content:space-between;font-size:0.67rem;}
+.ke-label{color:var(--text-ghost);}
+.ke-val{color:var(--text-dim);}
+.ke-bad{color:var(--red-hi);}
+.ke-good{color:var(--green-hi);}
+
+/* DEMON PANEL */
+.demon-panel{padding:10px 14px;border-bottom:1px solid var(--border);background:rgba(139,30,30,0.06);}
+.demon-title{font-size:0.7rem;color:var(--red-hi);letter-spacing:0.2em;margin-bottom:8px;display:flex;align-items:center;gap:6px;}
+.demon-title::before{content:"🔥";font-size:0.8rem;}
+.demon-level{display:flex;gap:6px;margin-bottom:6px;}
+.demon-pip{width:18px;height:6px;border-radius:2px;background:rgba(255,255,255,0.07);transition:background 0.3s;}
+.demon-pip.active{background:var(--red-hi);}
+.demon-desc{font-size:0.72rem;color:var(--red-hi);opacity:0.85;line-height:1.5;}
+.demon-actions{margin-top:8px;display:flex;flex-direction:column;gap:4px;}
+.demon-action-btn{background:rgba(139,30,30,0.1);border:1px solid rgba(139,30,30,0.3);border-radius:3px;color:var(--text-dim);font-family:'Noto Sans TC',sans-serif;font-size:0.72rem;padding:5px 10px;cursor:pointer;text-align:left;transition:all 0.15s;}
+.demon-action-btn:hover{border-color:var(--red);color:var(--text);}
+.demon-action-btn .dc{float:right;color:var(--text-ghost);font-size:0.65rem;}
+
+/* STORY */
+.story-scroll{flex:1;overflow-y:auto;padding:24px 28px 16px;}
+.story-scroll::-webkit-scrollbar{width:3px;}
+.story-scroll::-webkit-scrollbar-thumb{background:var(--border);}
+.story-meta{font-size:0.72rem;color:var(--text-ghost);letter-spacing:0.1em;margin-bottom:14px;display:flex;gap:12px;}
+.story-text{font-family:'Noto Serif TC',serif;font-size:0.95rem;line-height:2.0;color:var(--text);white-space:pre-wrap;margin-bottom:8px;}
+.roll-result{margin:16px 0;padding:10px 14px;background:rgba(200,140,40,0.06);border:1px solid rgba(200,140,40,0.2);border-radius:3px;font-size:0.8rem;color:var(--text-dim);display:flex;gap:16px;align-items:center;flex-wrap:wrap;}
+.roll-dice{font-size:1.1rem;color:var(--gold-hi);font-family:'Noto Serif TC',serif;}
+.roll-success{color:var(--green-hi);}
+.roll-fail{color:var(--red-hi);}
+.choices-area{padding:12px 28px 16px;border-top:1px solid var(--border);flex-shrink:0;background:var(--bg-card);}
+.choices-label{font-size:0.7rem;color:var(--text-ghost);letter-spacing:0.15em;margin-bottom:8px;}
+.choices-grid{display:flex;flex-direction:column;gap:6px;margin-bottom:10px;}
+.choice-btn{background:var(--bg-panel);border:1px solid var(--border);border-radius:3px;color:var(--text);font-family:'Noto Sans TC',sans-serif;font-size:0.82rem;padding:9px 14px;text-align:left;cursor:pointer;transition:all 0.15s;display:flex;align-items:center;gap:10px;}
+.choice-btn:hover{border-color:var(--gold-dim);background:var(--bg-hover);}
+.choice-btn:disabled{opacity:0.4;cursor:not-allowed;}
+.cn{font-size:0.68rem;color:var(--text-ghost);min-width:16px;}
+.check-badge{margin-left:auto;font-size:0.65rem;padding:1px 6px;border-radius:2px;background:rgba(200,140,40,0.1);border:1px solid var(--gold-dim);color:var(--gold);white-space:nowrap;}
+.free-input-row{display:flex;gap:8px;}
+.free-input{flex:1;background:var(--bg-panel);border:1px solid var(--border);border-radius:3px;color:var(--text);font-family:'Noto Sans TC',sans-serif;font-size:0.82rem;padding:8px 12px;outline:none;transition:border-color 0.2s;}
+.free-input:focus{border-color:var(--gold-dim);}
+.free-input::placeholder{color:var(--text-ghost);}
+.send-btn{background:rgba(200,140,40,0.12);border:1px solid var(--gold-dim);border-radius:3px;color:var(--gold);font-family:'Noto Sans TC',sans-serif;font-size:0.78rem;padding:8px 14px;cursor:pointer;transition:all 0.15s;white-space:nowrap;}
+.send-btn:hover{background:rgba(200,140,40,0.2);}
+
+/* RIGHT TABS */
+.tab-bar{display:flex;border-bottom:1px solid var(--border);background:var(--bg-card);flex-shrink:0;}
+.tab-btn{flex:1;background:transparent;border:none;border-bottom:2px solid transparent;color:var(--text-ghost);font-family:'Noto Sans TC',sans-serif;font-size:0.7rem;padding:9px 4px;cursor:pointer;transition:all 0.15s;letter-spacing:0.05em;}
+.tab-btn:hover{color:var(--text-dim);}
+.tab-btn.active{color:var(--gold);border-bottom-color:var(--gold);}
+.tab-content{display:none;flex:1;overflow-y:auto;flex-direction:column;}
+.tab-content.active{display:flex;}
+.tab-content::-webkit-scrollbar{width:3px;}
+.tab-content::-webkit-scrollbar-thumb{background:var(--border);}
+.inv-section-label{font-size:0.68rem;color:var(--text-ghost);letter-spacing:0.15em;padding:10px 14px 4px;border-bottom:1px solid var(--border);}
+.inv-item{display:flex;align-items:center;padding:8px 14px;border-bottom:1px solid rgba(255,255,255,0.03);gap:8px;cursor:pointer;transition:background 0.1s;}
+.inv-item:hover{background:var(--bg-hover);}
+.inv-icon{font-size:1rem;width:20px;text-align:center;}
+.inv-name{flex:1;font-size:0.8rem;color:var(--text);}
+.inv-sub{font-size:0.67rem;color:var(--text-ghost);}
+.inv-grade{font-size:0.63rem;padding:1px 5px;border-radius:2px;}
+.grade-common{background:rgba(100,100,100,0.2);border:1px solid #555;color:#aaa;}
+.grade-rare{background:rgba(40,80,160,0.2);border:1px solid #3060aa;color:#80aaee;}
+.grade-epic{background:rgba(100,40,160,0.2);border:1px solid #7030aa;color:#c080ee;}
+.grade-legend{background:rgba(180,120,20,0.2);border:1px solid #a07010;color:var(--gold-hi);}
+.npc-item{display:flex;align-items:flex-start;padding:10px 14px;border-bottom:1px solid rgba(255,255,255,0.03);gap:10px;cursor:pointer;transition:background 0.1s;}
+.npc-item:hover{background:var(--bg-hover);}
+.npc-avatar{width:32px;height:32px;border-radius:2px;background:var(--bg-hover);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:1rem;flex-shrink:0;}
+.npc-info{flex:1;}
+.npc-name{font-size:0.82rem;color:var(--text);}
+.npc-role{font-size:0.67rem;color:var(--text-ghost);margin-top:1px;}
+.npc-meters{display:flex;gap:8px;margin-top:5px;}
+.npc-meter{flex:1;}
+.npc-meter-label{font-size:0.6rem;color:var(--text-ghost);margin-bottom:2px;}
+.npc-meter-bar{height:2px;background:rgba(255,255,255,0.05);border-radius:1px;overflow:hidden;}
+.npc-meter-fill{height:100%;border-radius:1px;}
+.fill-rel{background:var(--gold);}
+.fill-loy{background:var(--green-hi);}
+.log-item{padding:8px 14px;border-bottom:1px solid rgba(255,255,255,0.03);font-size:0.75rem;color:var(--text-dim);line-height:1.6;}
+.log-item .log-turn{color:var(--text-ghost);font-size:0.65rem;margin-bottom:2px;}
+.log-item.log-important{border-left:2px solid var(--gold-dim);color:var(--text);}
+.clue-item{padding:10px 14px;border-bottom:1px solid rgba(255,255,255,0.03);cursor:pointer;}
+.clue-item:hover{background:var(--bg-hover);}
+.clue-title{font-size:0.78rem;color:var(--text);display:flex;align-items:center;gap:6px;}
+.clue-dot{width:6px;height:6px;border-radius:50%;background:var(--gold);flex-shrink:0;}
+.clue-desc{font-size:0.7rem;color:var(--text-dim);margin-top:3px;line-height:1.5;}
+.empty-hint{padding:20px 14px;font-size:0.75rem;color:var(--text-ghost);text-align:center;line-height:1.8;}
+
+/* SHOP OVERLAY */
+.overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.75);z-index:100;align-items:center;justify-content:center;}
+.overlay.active{display:flex;}
+.shop-modal{background:var(--bg-card);border:1px solid var(--border-hi);border-radius:4px;width:760px;max-width:95vw;max-height:85vh;display:flex;flex-direction:column;box-shadow:0 8px 40px rgba(0,0,0,0.8);overflow:hidden;}
+.shop-header{padding:16px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:12px;flex-shrink:0;}
+.shop-header-icon{font-size:1.4rem;}
+.shop-header-info{flex:1;}
+.shop-header-name{font-family:'Noto Serif TC',serif;font-size:1rem;color:var(--text);}
+.shop-header-sub{font-size:0.72rem;color:var(--text-dim);margin-top:2px;}
+.shop-header-close{background:transparent;border:1px solid var(--border);border-radius:3px;color:var(--text-dim);font-size:0.75rem;padding:4px 10px;cursor:pointer;}
+.shop-header-close:hover{border-color:var(--red);color:var(--red-hi);}
+.shop-warning{padding:8px 20px;background:rgba(139,48,48,0.12);border-bottom:1px solid rgba(139,48,48,0.25);font-size:0.72rem;color:var(--red-hi);display:none;align-items:center;gap:8px;}
+.shop-warning.show{display:flex;}
+.shop-body{display:flex;flex:1;overflow:hidden;}
+.shop-cats{width:130px;border-right:1px solid var(--border);flex-shrink:0;overflow-y:auto;display:flex;flex-direction:column;}
+.shop-cat-btn{background:transparent;border:none;border-bottom:1px solid rgba(255,255,255,0.04);color:var(--text-dim);font-family:'Noto Sans TC',sans-serif;font-size:0.75rem;padding:11px 14px;text-align:left;cursor:pointer;transition:all 0.15s;display:flex;align-items:center;gap:7px;}
+.shop-cat-btn:hover{color:var(--text);background:var(--bg-hover);}
+.shop-cat-btn.active{color:var(--gold);border-left:2px solid var(--gold);background:rgba(200,140,40,0.06);}
+.shop-items{flex:1;overflow-y:auto;padding:0;}
+.shop-items::-webkit-scrollbar{width:3px;}
+.shop-items::-webkit-scrollbar-thumb{background:var(--border);}
+.shop-item{display:flex;align-items:flex-start;padding:12px 16px;border-bottom:1px solid rgba(255,255,255,0.04);gap:12px;cursor:pointer;transition:background 0.1s;}
+.shop-item:hover{background:var(--bg-hover);}
+.shop-item-icon{font-size:1.3rem;width:28px;text-align:center;flex-shrink:0;margin-top:1px;}
+.shop-item-info{flex:1;}
+.shop-item-name{font-size:0.85rem;color:var(--text);display:flex;align-items:center;gap:8px;}
+.shop-item-desc{font-size:0.72rem;color:var(--text-dim);margin-top:3px;line-height:1.5;}
+.shop-item-tags{display:flex;gap:5px;margin-top:5px;flex-wrap:wrap;}
+.shop-tag{font-size:0.62rem;padding:1px 6px;border-radius:2px;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);color:var(--text-dim);}
+.shop-tag.warn{background:rgba(139,48,48,0.1);border-color:rgba(139,48,48,0.3);color:var(--red-hi);}
+.shop-item-price{text-align:right;flex-shrink:0;}
+.shop-price-buy{font-size:0.9rem;color:var(--gold-hi);font-family:'Noto Serif TC',serif;}
+.shop-price-sell{font-size:0.7rem;color:var(--text-ghost);margin-top:2px;}
+.shop-item-locked{opacity:0.4;cursor:not-allowed;}
+.shop-footer{padding:12px 20px;border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;flex-shrink:0;background:var(--bg-panel);}
+.shop-balance{font-size:0.8rem;color:var(--text-dim);}
+.shop-balance span{color:var(--gold-hi);font-family:'Noto Serif TC',serif;font-size:1rem;}
+</style>
+</head>
+<body>
+
+<!-- ══ SETUP SCREEN ══ -->
+<div class="screen active" id="screen-setup">
+  <div class="setup-logo">
+    <h1>天龍江湖</h1>
+    <p>北宋 · 1090年代 · 武學至境</p>
+    <div class="divider"></div>
+  </div>
+
+  <div class="setup-box">
+    <div class="setup-section-title">AI 設定</div>
+    <div class="form-row">
+      <label>API 供應商</label>
+      <div class="api-row">
+        <select id="api-provider">
+          <option value="deepseek">DeepSeek</option>
+          <option value="silra">Silra</option>
+          <option value="openai">OpenAI</option>
+          <option value="claude">Claude</option>
+          <option value="gemini">Gemini</option>
+        </select>
+        <input type="password" id="api-key" placeholder="輸入 API Key（可留空用 Demo 模式）">
+      </div>
+    </div>
+  </div>
+
+  <div class="setup-box">
+    <div class="setup-section-title">角色設定</div>
+    <div class="form-row">
+      <label>俠客之名</label>
+      <input type="text" id="player-name" placeholder="無名俠客">
+    </div>
+    <div class="form-row">
+      <label>起始年齡</label>
+      <div class="age-picker">
+        <div class="age-btn sel" data-age="15">15 歲</div>
+        <div class="age-btn" data-age="17">17 歲</div>
+        <div class="age-btn" data-age="20">20 歲</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="setup-box">
+    <div class="setup-section-title">出身背景</div>
+    <div class="origin-label">民族 / 國籍</div>
+    <div class="origin-grid">
+      <div class="origin-tag" data-field="race" data-value="大宋漢人"><span>🏯</span>大宋漢人</div>
+      <div class="origin-tag" data-field="race" data-value="契丹人"><span>🐺</span>契丹人</div>
+      <div class="origin-tag" data-field="race" data-value="大理人"><span>🌸</span>大理人</div>
+      <div class="origin-tag" data-field="race" data-value="西域人"><span>🏜️</span>西域人</div>
+    </div>
+    <div class="origin-label">成長背景</div>
+    <div class="origin-grid">
+      <div class="origin-tag" data-field="background" data-value="江湖門派子弟"><span>⚔️</span>江湖門派子弟</div>
+      <div class="origin-tag" data-field="background" data-value="市井平民"><span>🥢</span>市井平民</div>
+      <div class="origin-tag" data-field="background" data-value="官宦之後"><span>📜</span>官宦之後</div>
+      <div class="origin-tag" data-field="background" data-value="寺廟棄嬰"><span>🪔</span>寺廟棄嬰</div>
+    </div>
+    <div class="origin-label">關鍵遭遇</div>
+    <div class="origin-grid">
+      <div class="origin-tag" data-field="encounter" data-value="師門被滅"><span>💀</span>師門被滅</div>
+      <div class="origin-tag" data-field="encounter" data-value="家人蒙冤"><span>⚖️</span>家人蒙冤</div>
+      <div class="origin-tag" data-field="encounter" data-value="機緣得秘笈"><span>📖</span>機緣得秘笈</div>
+      <div class="origin-tag" data-field="encounter" data-value="身世成謎"><span>❓</span>身世成謎</div>
+    </div>
+  </div>
+
+  <button class="btn-start" id="btn-start">踏入江湖</button>
+</div>
+
+<!-- ══ GAME SCREEN ══ -->
+<div class="screen" id="screen-game">
+  <div class="topbar">
+    <span class="topbar-title">天龍江湖</span>
+    <span class="topbar-sep">·</span>
+    <span class="topbar-item" id="tb-year">宋元祐五年</span>
+    <span class="topbar-sep">·</span>
+    <span class="topbar-item" id="tb-season">春</span>
+    <span class="topbar-sep">·</span>
+    <span class="topbar-item">第 <span id="tb-turn">1</span> 回合</span>
+    <span class="topbar-sep">·</span>
+    <span class="topbar-item">📍 <span id="tb-location">汴京</span></span>
+    <div class="topbar-right">
+      <button class="topbar-btn" onclick="saveGame()">📥 存檔</button>
+      <button class="topbar-btn" onclick="loadGame()">📤 讀檔</button>
+      <button class="topbar-btn" onclick="showSetupScreen()">⚙ 設定</button>
+    </div>
+  </div>
+
+  <div class="game-body">
+    <!-- LEFT -->
+    <div class="panel-left">
+
+      <!-- Karma Panel -->
+      <div class="karma-panel" id="karma-panel" style="display:none">
+        <div class="karma-header">
+          <span class="karma-title">業障</span>
+          <span class="karma-val-display" id="karma-val">0</span>
+        </div>
+        <div class="karma-bar-bg">
+          <div class="karma-bar-fill karma-low" id="karma-bar" style="width:0%"></div>
+        </div>
+        <div class="karma-desc"><strong id="karma-title-level">清白 · 俠義之士</strong></div>
+        <div class="karma-effects">
+          <div class="karma-effect-row"><span class="ke-label">商店售價</span><span id="karma-shop-buy" class="ke-good">× 1.00</span></div>
+          <div class="karma-effect-row"><span class="ke-label">商店買入</span><span id="karma-shop-sell" class="ke-good">× 1.00</span></div>
+          <div class="karma-effect-row"><span class="ke-label">正派 NPC</span><span id="karma-good-npc" class="ke-good">友善</span></div>
+          <div class="karma-effect-row"><span class="ke-label">邪派 NPC</span><span id="karma-bad-npc" class="ke-bad">警惕</span></div>
+        </div>
+      </div>
+
+      <!-- Demon Panel -->
+      <div class="demon-panel" id="demon-panel" style="display:none">
+        <div class="demon-title">心魔</div>
+        <div class="demon-level">
+          <div class="demon-pip" id="demon-pip-1"></div>
+          <div class="demon-pip" id="demon-pip-2"></div>
+          <div class="demon-pip" id="demon-pip-3"></div>
+        </div>
+        <div class="demon-desc" id="demon-desc"></div>
+        <div class="demon-actions">
+          <button class="demon-action-btn" id="demon-btn-meditate">靜心冥想<span class="dc">心境 DC16 · 消耗1季</span></button>
+          <button class="demon-action-btn" id="demon-btn-confide">傾訴知己<span class="dc">自動成功 · 好感−10</span></button>
+          <button class="demon-action-btn" id="demon-btn-action">以行動彌補<span class="dc">AI生成任務</span></button>
+          <button class="demon-action-btn" id="demon-btn-master" style="display:none">高人指點<span class="dc">自動成功 · 完成任務</span></button>
+          <button class="demon-action-btn" id="demon-btn-penance" style="display:none">苦行贖罪<span class="dc">心境 DC20 · 每季一試</span></button>
+          <button class="demon-action-btn" id="demon-btn-evil" style="display:none">以魔制魔<span class="dc">內力 DC18 · 業障+20</span></button>
+        </div>
+      </div>
+
+      <!-- Char Card -->
+      <div class="card">
+        <div class="card-title">角色</div>
+        <div class="char-name" id="char-name">無名俠客</div>
+        <div class="char-meta" id="char-meta">請先完成開局設定</div>
+        <div class="char-badges">
+          <span class="badge badge-realm" id="badge-realm">入門</span>
+          <span class="badge badge-karma-0" id="badge-karma">清白</span>
+        </div>
+        <div class="stat-bars">
+          <div class="stat-bar-row">
+            <span class="stat-bar-label">氣血</span>
+            <div class="stat-bar-bg"><div class="stat-bar-fill fill-hp" id="hp-bar" style="width:100%"></div></div>
+            <span class="stat-bar-val" id="hp-val">100/100</span>
+          </div>
+          <div class="stat-bar-row">
+            <span class="stat-bar-label">內力</span>
+            <div class="stat-bar-bg"><div class="stat-bar-fill fill-neili" id="neili-bar" style="width:100%"></div></div>
+            <span class="stat-bar-val" id="neili-val">30/30</span>
+          </div>
+        </div>
+        <div class="combat-power">
+          <span class="cp-label">戰力</span>
+          <span class="cp-val" id="combat-power">100</span>
+        </div>
+      </div>
+
+      <!-- Attrs -->
+      <div class="card">
+        <div class="card-title">屬性</div>
+        <div class="attr-list">
+          <div class="attr-row"><span class="attr-name">根骨</span><div class="attr-bar-bg"><div class="attr-bar-fill" id="attr-bar-gengu" style="width:36%"></div></div><span class="attr-val" id="attr-val-gengu">10</span><span class="attr-mod" id="attr-mod-gengu">+0</span></div>
+          <div class="attr-row"><span class="attr-name">內力</span><div class="attr-bar-bg"><div class="attr-bar-fill" id="attr-bar-neili" style="width:36%"></div></div><span class="attr-val" id="attr-val-neili">10</span><span class="attr-mod" id="attr-mod-neili">+0</span></div>
+          <div class="attr-row"><span class="attr-name">武學</span><div class="attr-bar-bg"><div class="attr-bar-fill" id="attr-bar-wuxue" style="width:36%"></div></div><span class="attr-val" id="attr-val-wuxue">10</span><span class="attr-mod" id="attr-mod-wuxue">+0</span></div>
+          <div class="attr-row"><span class="attr-name">身法</span><div class="attr-bar-bg"><div class="attr-bar-fill" id="attr-bar-shenfa" style="width:36%"></div></div><span class="attr-val" id="attr-val-shenfa">10</span><span class="attr-mod" id="attr-mod-shenfa">+0</span></div>
+          <div class="attr-row"><span class="attr-name">心境</span><div class="attr-bar-bg"><div class="attr-bar-fill" id="attr-bar-xinjing" style="width:36%"></div></div><span class="attr-val" id="attr-val-xinjing">10</span><span class="attr-mod" id="attr-mod-xinjing">+0</span></div>
+          <div class="attr-row"><span class="attr-name">聲望</span><div class="attr-bar-bg"><div class="attr-bar-fill" id="attr-bar-shengwang" style="width:18%"></div></div><span class="attr-val" id="attr-val-shengwang">5</span><span class="attr-mod" id="attr-mod-shengwang">-3</span></div>
+          <div class="attr-row"><span class="attr-name">悟性</span><div class="attr-bar-bg"><div class="attr-bar-fill" id="attr-bar-wuxing" style="width:36%"></div></div><span class="attr-val" id="attr-val-wuxing">10</span><span class="attr-mod" id="attr-mod-wuxing">+0</span></div>
+        </div>
+      </div>
+
+      <!-- Factions -->
+      <div class="card">
+        <div class="card-title">勢力好感</div>
+        <div class="faction-list">
+          <div class="faction-row"><div class="faction-top"><span class="faction-name">少林寺</span><span class="faction-val" id="faction-val-shaolin">0</span></div><div class="faction-bar-bg"><div class="faction-bar-fill fb-shaolin" id="faction-bar-shaolin" style="width:0%"></div></div><div class="faction-level" id="faction-level-shaolin">陌生 · 基本交易</div></div>
+          <div class="faction-row"><div class="faction-top"><span class="faction-name">丐幫</span><span class="faction-val" id="faction-val-gaibang">0</span></div><div class="faction-bar-bg"><div class="faction-bar-fill fb-gaibang" id="faction-bar-gaibang" style="width:0%"></div></div><div class="faction-level" id="faction-level-gaibang">陌生 · 基本交易</div></div>
+          <div class="faction-row"><div class="faction-top"><span class="faction-name">逍遙派</span><span class="faction-val" id="faction-val-xiaoyao">0</span></div><div class="faction-bar-bg"><div class="faction-bar-fill fb-xiaoyao" id="faction-bar-xiaoyao" style="width:0%"></div></div><div class="faction-level" id="faction-level-xiaoyao">陌生 · 基本交易</div></div>
+          <div class="faction-row"><div class="faction-top"><span class="faction-name">大宋朝廷</span><span class="faction-val" id="faction-val-dasong">0</span></div><div class="faction-bar-bg"><div class="faction-bar-fill fb-dasong" id="faction-bar-dasong" style="width:0%"></div></div><div class="faction-level" id="faction-level-dasong">陌生 · 基本交易</div></div>
+          <div class="faction-row"><div class="faction-top"><span class="faction-name">大遼</span><span class="faction-val" id="faction-val-daliao">0</span></div><div class="faction-bar-bg"><div class="faction-bar-fill fb-daliao" id="faction-bar-daliao" style="width:0%"></div></div><div class="faction-level" id="faction-level-daliao">陌生 · 基本交易</div></div>
+        </div>
+      </div>
+
+      <!-- Silver -->
+      <div class="card">
+        <div class="card-title">財貨</div>
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <span style="font-size:0.78rem;color:var(--text-dim);">💰 銀兩</span>
+          <span style="font-size:1rem;font-family:'Noto Serif TC',serif;color:var(--gold-hi);" id="silver-val">80 兩</span>
+        </div>
+      </div>
+
+    </div><!-- /panel-left -->
+
+    <!-- CENTER -->
+    <div class="panel-center">
+      <div class="story-scroll" id="story-scroll">
+        <div class="story-meta">
+          <span id="story-meta-turn">回合 1</span>
+          <span>·</span>
+          <span id="story-meta-season">宋元祐五年 春</span>
+          <span>·</span>
+          <span id="story-meta-loc">汴京</span>
+        </div>
+        <!-- story blocks injected by JS -->
+      </div>
+      <div class="choices-area">
+        <div class="choices-label">— 你的選擇 —</div>
+        <div class="choices-grid" id="choices-grid">
+          <!-- choices injected by JS -->
+        </div>
+        <div class="free-input-row">
+          <input class="free-input" id="free-input" type="text" placeholder="或自由輸入你的行動…">
+          <button class="send-btn" id="send-btn">行動 →</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT -->
+    <div class="panel-right">
+      <div class="tab-bar">
+        <button class="tab-btn active" onclick="switchTab('inv')">武功</button>
+        <button class="tab-btn" onclick="switchTab('npc')">NPC</button>
+        <button class="tab-btn" onclick="switchTab('clue')">線索</button>
+        <button class="tab-btn" onclick="switchTab('log')">記錄</button>
+      </div>
+      <div class="tab-content active" id="tab-inv">
+        <div class="inv-section-label" id="move-slots-label">已學武功 (0/2槽)</div>
+        <div id="move-list"></div>
+        <div class="inv-section-label">背包物品</div>
+        <div id="inv-list"></div>
+      </div>
+      <div class="tab-content" id="tab-npc">
+        <div id="npc-list"></div>
+      </div>
+      <div class="tab-content" id="tab-clue">
+        <div id="clue-list"></div>
+      </div>
+      <div class="tab-content" id="tab-log">
+        <div id="log-list"></div>
+      </div>
+    </div>
+
+  </div><!-- /game-body -->
+</div><!-- /screen-game -->
+
+<!-- SHOP OVERLAY -->
+<div class="overlay" id="overlay-shop">
+  <div class="shop-modal">
+    <div class="shop-header">
+      <span class="shop-header-icon">🏪</span>
+      <div class="shop-header-info">
+        <div class="shop-header-name" id="shop-name">商店</div>
+        <div class="shop-header-sub" id="shop-sub">—</div>
+      </div>
+      <button class="shop-header-close" onclick="closeShop()">✕ 關閉</button>
+    </div>
+    <div class="shop-warning" id="shop-warning">
+      ⚠ 惡名在外，此地商人對你態度冷淡。售價與買入均受業障影響。
+    </div>
+    <div class="shop-body">
+      <div class="shop-cats">
+        <button class="shop-cat-btn active" onclick="shopCat(this,'藥材')">💊 藥材</button>
+        <button class="shop-cat-btn" onclick="shopCat(this,'武器')">⚔ 武器</button>
+        <button class="shop-cat-btn" onclick="shopCat(this,'雜貨')">🎒 雜貨</button>
+        <button class="shop-cat-btn" onclick="shopCat(this,'黑市')" style="color:var(--red-hi);border-top:1px solid rgba(139,48,48,0.2)">🕶 黑市</button>
+      </div>
+      <div class="shop-items" id="shop-items"></div>
+    </div>
+    <div class="shop-footer">
+      <div class="shop-balance">💰 持有銀兩：<span id="shop-silver">80 兩</span></div>
+      <div style="font-size:0.7rem;color:var(--text-ghost);">點擊物品即可購買</div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ══ 啟動 ══
+document.addEventListener('DOMContentLoaded', () => {
+  if (typeof initEvents === 'function') initEvents();
+});
+</script>
+
+<script>
+  // === 模組1 gameState ===
+  // ════════════════════════════════════════
+// 天龍江湖 — 模組 1：gameState 資料結構
+// ════════════════════════════════════════
+
+const gameState = {
+
+  // ── 玩家基本資料 ──
+  player: {
+    name:       '無名俠客',
+    age:        15,          // 起始 15 / 17 / 20
+    startAge:   15,          // 用於計算衰老
+
+    // 出身三層
+    origin: {
+      race:       '',        // 大宋漢人 / 契丹人 / 大理人 / 西域人
+      background: '',        // 江湖門派子弟 / 市井平民 / 官宦之後 / 寺廟棄嬰
+      encounter:  '',        // 師門被滅 / 家人蒙冤 / 機緣得秘笈 / 身世成謎
+    },
+  },
+
+  // ── 七大屬性 ──
+  attrs: {
+    gengu:     10,   // 根骨：境界突破潛力、HP上限
+    neili:     10,   // 內力：招式消耗、內功威力
+    wuxue:     10,   // 武學：攻擊判定、招式槽數
+    shenfa:    10,   // 身法：閃避、輕功、先攻
+    xinjing:   10,   // 心境：抗心魔、感知、頓悟機率
+    shengwang: 5,    // 聲望：派系關係、江湖地位
+    wuxing:    10,   // 悟性：學武速度、秘笈理解
+  },
+
+  // ── 戰鬥相關數值（由屬性計算得出，不直接修改）──
+  derived: {
+    combatPower: 0,   // 戰力（公式見模組2）
+    maxHp:       0,   // 最大氣血（根骨×2+20）
+    maxNeili:    0,   // 最大內力（內力×2+10）
+    moveSlots:   0,   // 招式槽數（2 + floor((武學-10)/3)）
+    realmBonus:  0,   // 境界加值（入門+0 / 三流+1 / 一流+2 / 宗師+4 / 化神+6 / 長生+9）
+  },
+
+  // ── 當前狀態 ──
+  status: {
+    hp:          100,   // 當前氣血
+    neili:       30,    // 當前內力
+    silver:      80,    // 銀兩
+    realm:       '入門', // 境界：入門/三流/一流/宗師/化神/長生
+    karma:       0,     // 業障值 0–100+
+    karmaLevel:  '清白', // 清白/污點/惡名/臭名昭著/魔頭
+    demon:       0,     // 心魔等級 0/1/2/3
+    demonTurns:  0,     // 心魔剩餘回合（一階用）
+    fame:        0,     // 江湖名氣 0–100
+    fameLevel:   '無名', // 無名/初出茅廬/薄有名氣/名震一方/威名遠播/一代宗師
+  },
+
+  // ── 五大勢力好感度 ──
+  factions: {
+    shaolin:  0,    // 少林寺
+    gaibang:  0,    // 丐幫
+    xiaoyao:  0,    // 逍遙派
+    dasong:   0,    // 大宋朝廷
+    daliao:   0,    // 大遼
+  },
+
+  // ── 勢力地位（0–5）──
+  factionRank: {
+    shaolin:  0,
+    gaibang:  0,
+    xiaoyao:  0,
+    dasong:   0,
+    daliao:   0,
+  },
+
+  // ── 武功與道具 ──
+  moves: [
+    // 每項格式：
+    // { name:'街頭拳法', direction:'剛猛外功', grade:'普通', damageDice:'1d6', neilicost:0, effects:[], penalty:null }
+  ],
+  inventory: [
+    // 每項格式：
+    // { id:'item_001', name:'療傷藥', type:'藥材', desc:'恢復20氣血', qty:2, price:30 }
+  ],
+  secretManuals: [
+    // 已獲得但未學習的秘笈殘頁
+    // { name:'殘破掌法', grade:'上乘?', readable:false }
+  ],
+
+  // ── NPC 系統 ──
+  npcs: [
+    // 每項格式（對應設計文件第15章）：
+    // {
+    //   id:'npc_001', name:'慧明大師', type:'師傅',
+    //   age:58, realm:'宗師', relationship:75, loyalty:80,
+    //   alive:true, faction:'少林寺', location:'嵩山少林寺',
+    //   lastSeenTurn:42, status:'在寺修行'
+    // }
+  ],
+
+  // ── 世界時間 ──
+  world: {
+    year:    1090,   // 宋元祐五年
+    season:  1,      // 1春/2夏/3秋/4冬
+    turn:    1,      // 總回合數
+    turnsThisSeason: 0,  // 本季已過回合（15回合=1季）
+    location: '汴京', // 當前地點
+  },
+
+  // ── 門派系統（未創派時為null）──
+  sect: null,
+  // 創派後格式：
+  // {
+  //   name: '天龍派',
+  //   founded: 1095,
+  //   base: '山野木屋',        // 根據地類型
+  //   baseCost: 5,              // 每季維護費
+  //   resources: 0,             // 門派資源
+  //   rules: [],                // 選擇的3條門規
+  //   disciples: [],            // 徒弟NPC id列表
+  //   upgrades: [],             // 已購升級項目
+  // }
+
+  // ── 閉關狀態（不在閉關時為null）──
+  retreat: null,
+  // 閉關中格式：
+  // {
+  //   type: '衝擊境界',         // 靜心調息/修煉屬性/鑽研武功/衝擊境界
+  //   turnsTotal: 15,           // 總需回合
+  //   turnsSpent: 0,            // 已過回合
+  //   target: 'wuxue',          // 修煉目標屬性（修煉屬性時用）
+  //   location: '普通客棧',      // 閉關地點
+  // }
+
+  // ── 線索記錄 ──
+  clues: [
+    // { id:'clue_001', title:'神秘老人的身份', desc:'...', turn:3, resolved:false }
+  ],
+
+  // ── 回合歷史 ──
+  history: [
+    // { turn:1, season:1, year:1090, summary:'踏入汴京', important:false }
+  ],
+
+  // ── AI 設定 ──
+  api: {
+    provider: 'deepseek',  // deepseek/openai/claude/gemini
+    key:      '',
+  },
+
+};
+// === 模組2 計算函數 ===
+// ════════════════════════════════════════
+// 天龍江湖 — 模組 2：計算函數
+// 依賴：gameState（模組1）
+// ════════════════════════════════════════
+
+// ── 常數表 ──────────────────────────────
+
+const ITEM_WHITELIST = {
+  "金創藥": { type: 'medicine', desc: '回復氣血的常用藥物' },
+  "破舊的刀": { type: 'weapon', desc: '一把普通的鐵刀' },
+  "秘笈殘頁": { type: 'misc', desc: '記載著殘缺武學的紙張' }
+};
+
+const REALM_LIST = ['入門','三流','一流','宗師','化神','長生'];
+
+const REALM_BONUS = {
+  '入門': 0, '三流': 1, '一流': 2, '宗師': 4, '化神': 6, '長生': 9,
+};
+
+const REALM_CP_MIN = {
+  '入門': 0, '三流': 131, '一流': 181, '宗師': 251, '化神': 341, '長生': 451,
+};
+
+const REALM_ATTR_CAP = {
+  '入門': 14, '三流': 17, '一流': 20, '宗師': 24, '化神': 28, '長生': Infinity,
+};
+
+const REALM_BREAKTHROUGH = {
+  '三流': { cpMin:130, moveReq:'普通', moveCount:2, dc:10 },
+  '一流': { cpMin:180, moveReq:'上乘', moveCount:1, dc:14 },
+  '宗師': { cpMin:250, moveReq:'高級', moveCount:1, dc:18 },
+  '化神': { cpMin:340, moveReq:'絕世', moveCount:1, dc:22 },
+  '長生': { cpMin:450, moveReq:'傳說', moveCount:1, dc:26 },
+};
+
+const GRADE_ORDER = ['普通','上乘','高級','絕世','傳說'];
+
+const KARMA_LEVELS = [
+  { max:20,  level:'清白',   title:'俠義之士',  shopBuy:1.0,  shopSell:1.0,  goodNpc:'友善',  badNpc:'警惕' },
+  { max:40,  level:'污點',   title:'行事偏激',  shopBuy:1.1,  shopSell:0.9,  goodNpc:'冷淡',  badNpc:'正常' },
+  { max:60,  level:'惡名',   title:'江湖惡人',  shopBuy:1.25, shopSell:0.75, goodNpc:'拒絕',  badNpc:'友善' },
+  { max:80,  level:'臭名昭著',title:'人人喊打', shopBuy:1.5,  shopSell:0.6,  goodNpc:'敵對',  badNpc:'熱情' },
+  { max:999, level:'魔頭',   title:'武林公敵',  shopBuy:null, shopSell:0.4,  goodNpc:'圍殺',  badNpc:'敬畏' },
+];
+
+const FAME_LEVELS = [
+  { max:15,  level:'無名',     effect:'NPC不認識你' },
+  { max:30,  level:'初出茅廬', effect:'NPC願意基本交談' },
+  { max:50,  level:'薄有名氣', effect:'偶有NPC主動找上門' },
+  { max:70,  level:'名震一方', effect:'重要NPC願意結交' },
+  { max:85,  level:'威名遠播', effect:'各勢力主動示好' },
+  { max:999, level:'一代宗師', effect:'全江湖仰望' },
+];
+
+const FACTION_LEVELS = [
+  { max:19,  level:'陌生', benefit:'基本交易' },
+  { max:39,  level:'認識', benefit:'可接受任務' },
+  { max:59,  level:'友好', benefit:'可拜師，享折扣' },
+  { max:79,  level:'信任', benefit:'可加入勢力' },
+  { max:99,  level:'核心', benefit:'參與機密事務' },
+  { max:100, level:'至親', benefit:'開放最高級秘笈' },
+];
+
+const SEASON_NAMES = { 1:'春', 2:'夏', 3:'秋', 4:'冬' };
+
+const AGE_STAGE = [
+  { minAge:0,  maxAge:40, stage:'青壯年', effect:'無影響' },
+  { minAge:41, maxAge:55, stage:'中年',   effect:'根骨、身法每5年各-1' },
+  { minAge:56, maxAge:70, stage:'老年',   effect:'根骨、身法每3年各-1，內力+1' },
+  { minAge:71, maxAge:999,stage:'垂暮',   effect:'每年所有屬性-1' },
+];
+
+// ── 基礎修正值 ────────────────────────────
+
+/**
+ * 屬性修正值：Math.floor((屬性值 - 10) / 2)
+ * @param {number} val 屬性值
+ * @returns {number} 修正值（可為負）
+ */
+function calcMod(val) {
+  return Math.floor((val - 10) / 2);
+}
+
+// ── 衍生數值計算 ──────────────────────────
+
+/**
+ * 戰力計算（設計文件第9章）
+ */
+function calcCombatPower(attrs) {
+  return Math.round(
+    attrs.gengu     * 1.5 +
+    attrs.neili     * 1.5 +
+    attrs.wuxue     * 1.2 +
+    attrs.shenfa    * 1.0 +
+    attrs.xinjing   * 1.3 +
+    attrs.wuxing    * 0.8 +
+    attrs.shengwang * 0.7
+  );
+}
+
+/**
+ * 最大氣血：根骨×2 + 20
+ */
+function calcMaxHp(attrs) {
+  return attrs.gengu * 2 + 20;
+}
+
+/**
+ * 最大內力：內力×2 + 10
+ */
+function calcMaxNeili(attrs) {
+  return attrs.neili * 2 + 10;
+}
+
+/**
+ * 招式槽數：2 + floor((武學值-10)/3)，最少1
+ */
+function calcMoveSlots(attrs) {
+  return 2;
+}
+
+/**
+ * 境界加值
+ */
+function calcRealmBonus(realm) {
+  return REALM_BONUS[realm] || 0;
+}
+
+/**
+ * 一次更新 gameState.derived（每次屬性或境界改變後呼叫）
+ */
+function updateDerived(gs) {
+  gs.derived.combatPower = calcCombatPower(gs.attrs);
+  gs.derived.maxHp       = calcMaxHp(gs.attrs);
+  gs.derived.maxNeili    = calcMaxNeili(gs.attrs);
+  gs.derived.moveSlots   = calcMoveSlots(gs.attrs);
+  gs.derived.realmBonus  = calcRealmBonus(gs.status.realm);
+  // 確保當前 hp/neili 不超過上限
+  gs.status.hp    = Math.min(gs.status.hp,    gs.derived.maxHp);
+  gs.status.neili = Math.min(gs.status.neili, gs.derived.maxNeili);
+}
+
+// ── 等級查詢 ──────────────────────────────
+
+/**
+ * 由業障值查等級物件
+ */
+function getKarmaInfo(karma) {
+  return KARMA_LEVELS.find(k => karma <= k.max) || KARMA_LEVELS[KARMA_LEVELS.length-1];
+}
+
+/**
+ * 由名氣值查等級物件
+ */
+function getFameInfo(fame) {
+  return FAME_LEVELS.find(f => fame <= f.max) || FAME_LEVELS[FAME_LEVELS.length-1];
+}
+
+/**
+ * 由勢力好感度查等級物件
+ */
+function getFactionInfo(favor) {
+  return FACTION_LEVELS.find(f => favor <= f.max) || FACTION_LEVELS[FACTION_LEVELS.length-1];
+}
+
+/**
+ * 由年齡查年齡段
+ */
+function getAgeStage(age) {
+  return AGE_STAGE.find(s => age >= s.minAge && age <= s.maxAge) || AGE_STAGE[AGE_STAGE.length-1];
+}
+
+/**
+ * 季節名稱
+ */
+function getSeasonName(season) {
+  return SEASON_NAMES[season] || '春';
+}
+
+// ── 骰子 ──────────────────────────────────
+
+/**
+ * 擲單顆 d10（1–10）
+ */
+function d10() {
+  return Math.floor(Math.random() * 10) + 1;
+}
+
+/**
+ * 2d10 判定
+ * @returns {{ roll:number, d1:number, d2:number }}
+ */
+function roll2d10() {
+  const d1 = d10(), d2 = d10();
+  return { roll: d1 + d2, d1, d2 };
+}
+
+/**
+ * 完整判定：2d10 + 屬性修正 + 境界加值 vs DC
+ * @param {string} attrKey  屬性 key，例如 'xinjing'
+ * @param {number} dc       難度值
+ * @param {object} gs       gameState
+ * @returns {{ roll, d1, d2, mod, realmBonus, total, dc, success, critical, fumble }}
+ */
+function makeCheck(attrKey, dc, gs) {
+  const { roll, d1, d2 } = roll2d10();
+  const mod        = calcMod(gs.attrs[attrKey] || 10);
+  const realmBonus = gs.derived.realmBonus;
+  // 心魔懲罰
+  const demonPenalty = gs.status.demon === 1 ? -2 : gs.status.demon >= 2 ? -4 : 0;
+  const total  = roll + mod + realmBonus + demonPenalty;
+  const success = total >= dc;
+  const critical = roll >= 18;              // 骰子原始值 18+ 暴擊
+  const fumble   = (dc - total) >= 8;       // 低於DC 8點以上大失敗
+  return { roll, d1, d2, mod, realmBonus, demonPenalty, total, dc, success, critical, fumble, attrKey };
+}
+
+// ── 境界突破判定 ──────────────────────────
+
+/**
+ * 檢查是否符合突破條件（不含頓悟判定）
+ * @param {string} targetRealm  目標境界，例如 '三流'
+ * @param {object} gs
+ * @returns {{ canTry:boolean, reasons:string[] }}
+ */
+function canBreakthrough(targetRealm, gs) {
+  const cond    = REALM_BREAKTHROUGH[targetRealm];
+  if (!cond) return { canTry:false, reasons:['目標境界不存在'] };
+  const reasons = [];
+  if (gs.derived.combatPower < cond.cpMin)
+    reasons.push(`戰力需達 ${cond.cpMin}（現為 ${gs.derived.combatPower}）`);
+  const qualifiedMoves = gs.moves.filter(m =>
+    GRADE_ORDER.indexOf(m.grade) >= GRADE_ORDER.indexOf(cond.moveReq)
+  );
+  if (qualifiedMoves.length < cond.moveCount)
+    reasons.push(`需持有 ${cond.moveCount} 個${cond.moveReq}以上武功`);
+  if (gs.status.demon >= 2)
+    reasons.push('心魔纏身，無法突破境界');
+  return { canTry: reasons.length === 0, reasons };
+}
+
+// ── 時間推進 ──────────────────────────────
+
+/**
+ * 回合結束時呼叫：推進時間、觸發季節事件
+ * @param {number} turns  消耗回合數（預設1）
+ * @returns {{ newSeason:boolean, newYear:boolean }}
+ */
+function advanceTurns(gs, turns = 1) {
+  let newSeason = false, newYear = false;
+  gs.world.turn             += turns;
+  gs.world.turnsThisSeason  += turns;
+  // 一季 = 15 回合
+  while (gs.world.turnsThisSeason >= 15) {
+    gs.world.turnsThisSeason -= 15;
+    gs.world.season++;
+    newSeason = true;
+    if (gs.world.season > 4) {
+      gs.world.season = 1;
+      gs.world.year++;
+      gs.player.age++;
+      newYear = true;
+      // 衰老屬性懲罰
+      applyAgingPenalty(gs);
+    }
+  }
+  // 心魔一階倒數
+  if (gs.status.demon === 1) {
+    gs.status.demonTurns = Math.max(0, gs.status.demonTurns - turns);
+    if (gs.status.demonTurns <= 0) gs.status.demon = 0;
+  }
+  // 業障同步等級
+  gs.status.karmaLevel = getKarmaInfo(gs.status.karma).level;
+  gs.status.fameLevel  = getFameInfo(gs.status.fame).level;
+  return { newSeason, newYear };
+}
+
+/**
+ * 衰老屬性懲罰（每年結算）
+ */
+function applyAgingPenalty(gs) {
+  const age   = gs.player.age;
+  const attrs = gs.attrs;
+  if (age >= 71) {
+    // 垂暮：每年所有屬性-1
+    Object.keys(attrs).forEach(k => { attrs[k] = Math.max(1, attrs[k] - 1); });
+  } else if (age >= 56 && age <= 70) {
+    // 老年：根骨、身法每3年-1（以整除3判定）
+    if (age % 3 === 0) {
+      attrs.gengu  = Math.max(1, attrs.gengu  - 1);
+      attrs.shenfa = Math.max(1, attrs.shenfa - 1);
+    }
+    // 老年：內力每年+1（宗師以下才衰老）
+    if (gs.status.realm !== '化神' && gs.status.realm !== '長生') {
+      attrs.neili = Math.min(REALM_ATTR_CAP[gs.status.realm], attrs.neili + 1);
+    }
+  } else if (age >= 41 && age <= 55) {
+    // 中年：根骨、身法每5年-1
+    if (age % 5 === 0) {
+      attrs.gengu  = Math.max(1, attrs.gengu  - 1);
+      attrs.shenfa = Math.max(1, attrs.shenfa - 1);
+    }
+  }
+  updateDerived(gs);
+}
+
+// ── 勢力對立連動 ──────────────────────────
+
+/**
+ * 改變勢力好感度（含對立連動）
+ * @param {string} factionKey
+ * @param {number} delta  正負皆可
+ */
+function changeFaction(gs, factionKey, delta) {
+  gs.factions[factionKey] = Math.max(0, Math.min(100, (gs.factions[factionKey] || 0) + delta));
+  // 對立連動（設計文件第17章）
+  const ripple = {
+    dasong:  { daliao:  -Math.ceil(Math.abs(delta)*0.5) * Math.sign(delta) },
+    daliao:  { dasong:  -Math.ceil(Math.abs(delta)*0.5) * Math.sign(delta) },
+    shaolin: { xiaoyao: -Math.ceil(Math.abs(delta)*0.3) * Math.sign(delta) },
+    gaibang: { dasong:  -Math.ceil(Math.abs(delta)*0.3) * Math.sign(delta) },
+  };
+  const effects = ripple[factionKey];
+  if (effects) {
+    Object.entries(effects).forEach(([k, v]) => {
+      gs.factions[k] = Math.max(0, Math.min(100, (gs.factions[k] || 0) + v));
+    });
+  }
+  // 同步聲望屬性（勢力好感平均的簡化處理）
+  const vals = Object.values(gs.factions);
+  gs.attrs.shengwang = Math.max(0, Math.min(
+    REALM_ATTR_CAP[gs.status.realm],
+    Math.round(vals.reduce((a,b)=>a+b,0) / vals.length / 5)
+  ));
+  updateDerived(gs);
+}
+
+// ── 業障操作 ──────────────────────────────
+
+function addKarma(gs, amount) {
+  gs.status.karma = Math.min(999, gs.status.karma + amount);
+  gs.status.karmaLevel = getKarmaInfo(gs.status.karma).level;
+}
+function reduceKarma(gs, amount) {
+  gs.status.karma = Math.max(0, gs.status.karma - amount);
+  gs.status.karmaLevel = getKarmaInfo(gs.status.karma).level;
+}
+
+// ── 商店價格計算 ──────────────────────────
+
+/**
+ * 實際售價 = 基礎價格 × 業障係數
+ * 魔頭（karma>80）：拒絕正規交易
+ */
+function calcShopPrice(basePrice, gs) {
+  const karmaInfo = getKarmaInfo(gs.status.karma);
+  if (karmaInfo.shopBuy === null) return null; // 拒絕交易
+  return Math.round(basePrice * karmaInfo.shopBuy);
+}
+
+/**
+ * 玩家賣出價格 = 基礎價格 × 0.5 × 業障係數
+ */
+function calcSellPrice(basePrice, gs) {
+  const karmaInfo = getKarmaInfo(gs.status.karma);
+  return Math.round(basePrice * 0.5 * karmaInfo.shopSell);
+}
+
+// === 模組3 渲染器 ===
+// ════════════════════════════════════════
+// 天龍江湖 — 模組 3：render() 渲染器
+// 依賴：模組1（gameState）、模組2（計算函數）
+// 只負責把 gameState 寫入 DOM，不處理任何事件
+// ════════════════════════════════════════
+
+// ── 工具函數 ──────────────────────────────
+
+/** 安全取 DOM 元素，找不到就靜默忽略 */
+function el(id) { return document.getElementById(id); }
+
+/** 設定 textContent，元素不存在時不報錯 */
+function setText(id, val) {
+  const e = el(id); if (e) e.textContent = val;
+}
+
+/** 設定 style.width（百分比進度條用）*/
+function setWidth(id, pct) {
+  const e = el(id); if (e) e.style.width = Math.min(100, Math.max(0, pct)) + '%';
+}
+
+/** 切換 className */
+function setClass(id, cls) {
+  const e = el(id); if (e) e.className = cls;
+}
+
+/** 顯示/隱藏 */
+function setVisible(id, show) {
+  const e = el(id); if (e) e.style.display = show ? '' : 'none';
+}
+
+// ── 頂部狀態欄 ────────────────────────────
+
+function renderTopbar(gs) {
+  setText('tb-season',   getSeasonName(gs.world.season));
+  setText('tb-year',     `宋元祐${gs.world.year - 1085}年`);
+  setText('tb-turn',     gs.world.turn);
+  setText('tb-location', gs.world.location);
+}
+
+// ── 角色卡 ───────────────────────────────
+
+function renderCharCard(gs) {
+  setText('char-name', gs.player.name || '無名俠客');
+
+  const o = gs.player.origin;
+  setText('char-meta',
+    `${o.race || '—'} · ${o.background || '—'} · ${o.encounter || '—'}
+` +
+    `年齡 ${gs.player.age} 歲 · ${gs.world.location}`
+  );
+
+  // 境界 badge
+  setText('badge-realm', gs.status.realm);
+
+  // 業障 badge
+  const karmaInfo = getKarmaInfo(gs.status.karma);
+  const kEl = el('badge-karma');
+  if (kEl) {
+    kEl.textContent = karmaInfo.level;
+    kEl.className = 'badge ' + (
+      gs.status.karma <= 20 ? 'badge-karma-0' :
+      gs.status.karma <= 40 ? 'badge-karma-1' :
+      gs.status.karma <= 60 ? 'badge-karma-2' :
+      gs.status.karma <= 80 ? 'badge-karma-3' : 'badge-karma-4'
+    );
+  }
+
+  // HP 條
+  const maxHp = gs.derived.maxHp || 1;
+  setText('hp-val', `${gs.status.hp}/${maxHp}`);
+  setWidth('hp-bar', (gs.status.hp / maxHp) * 100);
+
+  // 內力條
+  const maxNl = gs.derived.maxNeili || 1;
+  setText('neili-val', `${gs.status.neili}/${maxNl}`);
+  setWidth('neili-bar', (gs.status.neili / maxNl) * 100);
+
+  // 戰力
+  setText('combat-power', gs.derived.combatPower);
+
+  // 銀兩
+  setText('silver-val', `${gs.status.silver} 兩`);
+}
+
+// ── 屬性面板 ──────────────────────────────
+
+const ATTR_KEYS = ['gengu','neili','wuxue','shenfa','xinjing','shengwang','wuxing'];
+const ATTR_CAP_MAX = 28; // 顯示用的進度條最大值（化神上限）
+
+function renderAttrs(gs) {
+  ATTR_KEYS.forEach(key => {
+    const val = gs.attrs[key];
+    const mod = calcMod(val);
+    setText(`attr-val-${key}`,  val);
+    setText(`attr-mod-${key}`,  (mod >= 0 ? '+' : '') + mod);
+    setWidth(`attr-bar-${key}`, (val / ATTR_CAP_MAX) * 100);
+  });
+}
+
+// ── 勢力面板 ──────────────────────────────
+
+const FACTION_KEYS = ['shaolin','gaibang','xiaoyao','dasong','daliao'];
+
+function renderFactions(gs) {
+  FACTION_KEYS.forEach(key => {
+    const val  = gs.factions[key] || 0;
+    const info = getFactionInfo(val);
+    setText(`faction-val-${key}`,   val);
+    setText(`faction-level-${key}`, `${info.level} · ${info.benefit}`);
+    setWidth(`faction-bar-${key}`,  val);
+  });
+}
+
+// ── 業障面板 ──────────────────────────────
+
+function renderKarmaPanel(gs) {
+  const show = gs.status.karma > 0;
+  setVisible('karma-panel', show);
+  if (!show) return;
+
+  const info = getKarmaInfo(gs.status.karma);
+  setText('karma-val',  gs.status.karma);
+  setText('karma-title-level', `${info.level} · ${info.title}`);
+  setWidth('karma-bar', (gs.status.karma / 100) * 100);
+
+  // 進度條顏色
+  const barEl = el('karma-bar');
+  if (barEl) {
+    barEl.className = 'karma-bar-fill ' + (
+      gs.status.karma <= 20 ? 'karma-low' :
+      gs.status.karma <= 40 ? 'karma-mid' :
+      'karma-high'
+    );
+  }
+
+  // 效果數值
+  setText('karma-shop-buy',  info.shopBuy  ? `× ${info.shopBuy.toFixed(2)}`  : '拒絕交易');
+  setText('karma-shop-sell', info.shopSell ? `× ${info.shopSell.toFixed(2)}` : '—');
+  setText('karma-good-npc',  info.goodNpc);
+  setText('karma-bad-npc',   info.badNpc);
+}
+
+// ── 心魔面板 ──────────────────────────────
+
+function renderDemonPanel(gs) {
+  const show = gs.status.demon > 0;
+  setVisible('demon-panel', show);
+  if (!show) return;
+
+  // 三格點亮
+  for (let i = 1; i <= 3; i++) {
+    const pip = el(`demon-pip-${i}`);
+    if (pip) pip.classList.toggle('active', i <= gs.status.demon);
+  }
+
+  const desc = {
+    1: '一階心魔：所有判定 −2，持續 ' + gs.status.demonTurns + ' 回合。',
+    2: '二階心魔：所有判定 −4，無法閉關修煉。',
+    3: '三階走火入魔：每5回合損失 8% 最大氣血。',
+  };
+  setText('demon-desc', desc[gs.status.demon] || '');
+
+  // 解除方法：二階三階不同，隱藏不適用的按鈕
+  setVisible('demon-btn-meditate', gs.status.demon === 2);
+  setVisible('demon-btn-confide',  gs.status.demon === 2);
+  setVisible('demon-btn-action',   gs.status.demon === 2);
+  setVisible('demon-btn-master',   gs.status.demon === 3);
+  setVisible('demon-btn-penance',  gs.status.demon === 3);
+  setVisible('demon-btn-evil',     gs.status.demon === 3);
+}
+
+// ── 右側面板：武功/背包 ───────────────────
+
+function renderInventoryTab(gs) {
+  // 武功列表
+  const moveList = el('move-list');
+  if (moveList) {
+    if (gs.moves.length === 0) {
+      moveList.innerHTML = '<div class="empty-hint">尚未習得任何武功</div>';
+    } else {
+      moveList.innerHTML = gs.moves.map(m => `
+        <div class="inv-item">
+          <span class="inv-icon">${directionIcon(m.direction)}</span>
+          <div style="flex:1">
+            <div class="inv-name">${m.name}</div>
+            <div class="inv-sub">${m.direction} · ${m.damageDice}${m.neilicost > 0 ? ' · 內力-'+m.neilicost : ''}</div>
+          </div>
+          <span class="inv-grade ${gradeClass(m.grade)}">${m.grade}</span>
+        </div>
+      `).join('');
+    }
+  }
+
+  // 武功槽提示
+  const slotsEl = el('move-slots-label');
+  if (slotsEl) slotsEl.textContent = `已學武功 (${gs.moves.length}/${gs.derived.moveSlots}槽)`;
+
+  // 道具列表
+  const invList = el('inv-list');
+  if (invList) {
+    if (gs.inventory.length === 0) {
+      invList.innerHTML = '<div class="empty-hint">背包空空如也</div>';
+    } else {
+      invList.innerHTML = gs.inventory.map(item => `
+        <div class="inv-item">
+          <span class="inv-icon">${itemIcon(item.type)}</span>
+          <div style="flex:1">
+            <div class="inv-name">${item.name}${item.qty > 1 ? ' ×'+item.qty : ''}</div>
+            <div class="inv-sub">${item.desc || ''}</div>
+          </div>
+        </div>
+      `).join('');
+    }
+  }
+}
+
+// ── 右側面板：NPC ─────────────────────────
+
+function renderNpcTab(gs) {
+  const npcList = el('npc-list');
+  if (!npcList) return;
+  if (gs.npcs.length === 0) {
+    npcList.innerHTML = '<div class="empty-hint">遇見更多江湖人物後<br>他們會出現在這裡</div>';
+    return;
+  }
+  npcList.innerHTML = gs.npcs.map(n => `
+    <div class="npc-item" onclick="openNpcDetail('${n.id}')">
+      <div class="npc-avatar">${npcIcon(n.type)}</div>
+      <div class="npc-info">
+        <div class="npc-name">${n.name}</div>
+        <div class="npc-role">${n.type} · ${n.location || '—'}</div>
+        <div class="npc-meters">
+          <div class="npc-meter">
+            <div class="npc-meter-label">好感 ${n.relationship}</div>
+            <div class="npc-meter-bar"><div class="npc-meter-fill fill-rel" style="width:${n.relationship}%"></div></div>
+          </div>
+          <div class="npc-meter">
+            <div class="npc-meter-label">忠誠 ${n.loyalty ?? '—'}</div>
+            <div class="npc-meter-bar"><div class="npc-meter-fill fill-loy" style="width:${n.loyalty ?? 0}%"></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+// ── 右側面板：線索 ────────────────────────
+
+function renderClueTab(gs) {
+  const clueList = el('clue-list');
+  if (!clueList) return;
+  const active = gs.clues.filter(c => !c.resolved);
+  if (active.length === 0) {
+    clueList.innerHTML = '<div class="empty-hint">繼續探索，發現更多線索</div>';
+    return;
+  }
+  clueList.innerHTML = active.map(c => `
+    <div class="clue-item">
+      <div class="clue-title"><span class="clue-dot"></span>${c.title}</div>
+      <div class="clue-desc">${c.desc}</div>
+    </div>
+  `).join('');
+}
+
+// ── 右側面板：記錄 ────────────────────────
+
+function renderLogTab(gs) {
+  const logList = el('log-list');
+  if (!logList) return;
+  if (gs.history.length === 0) {
+    logList.innerHTML = '<div class="empty-hint">你的故事從這裡開始</div>';
+    return;
+  }
+  // 最新在上
+  const sorted = [...gs.history].reverse();
+  logList.innerHTML = sorted.map(h => `
+    <div class="log-item ${h.important ? 'log-important' : ''}">
+      <div class="log-turn">回合 ${h.turn} · ${getSeasonName(h.season)} · ${h.year}年</div>
+      ${h.summary}
+    </div>
+  `).join('');
+}
+
+// ── 故事區 meta ───────────────────────────
+
+function renderStoryMeta(gs) {
+  setText('story-meta-turn',   `回合 ${gs.world.turn}`);
+  setText('story-meta-season', `宋元祐${gs.world.year - 1085}年 ${getSeasonName(gs.world.season)}`);
+  setText('story-meta-loc',    gs.world.location);
+}
+
+// ── 主渲染入口 ────────────────────────────
+
+/**
+ * 完整渲染：每次 gameState 改變後呼叫
+ * @param {object} gs  gameState
+ */
+function render(gs) {
+  updateDerived(gs);         // 先更新衍生值
+  renderTopbar(gs);
+  renderCharCard(gs);
+  renderAttrs(gs);
+  renderFactions(gs);
+  renderKarmaPanel(gs);
+  renderDemonPanel(gs);
+  renderInventoryTab(gs);
+  renderNpcTab(gs);
+  renderClueTab(gs);
+  renderLogTab(gs);
+  renderStoryMeta(gs);
+}
+
+// ── 小工具：icon 映射 ─────────────────────
+
+function directionIcon(dir) {
+  return { '剛猛外功':'👊', '奇詭內功':'🌀', '輕靈身法':'🌪️' }[dir] || '⚔️';
+}
+function gradeClass(grade) {
+  return { '普通':'grade-common', '上乘':'grade-rare', '高級':'grade-epic', '絕世':'grade-legend', '傳說':'grade-legend' }[grade] || 'grade-common';
+}
+function itemIcon(type) {
+  return { '藥材':'💊', '秘笈':'📜', '武器':'🗡️', '暗器':'🎯', '雜貨':'🎒' }[type] || '📦';
+}
+function npcIcon(type) {
+  return { '師傅':'🧙', '知己':'🤝', '徒弟':'👦', '對手':'⚔️' }[type] || '👤';
+}
+  // === 模組4 事件綁定 ===
+  // ════════════════════════════════════════
+// 天龍江湖 — 模組 4：事件綁定
+// 依賴：模組1（gameState）、模組2（計算）、模組3（render）
+// 只負責 UI 互動，不呼叫 AI
+// ════════════════════════════════════════
+
+// ── 開局畫面：選擇互動 ───────────────────
+
+/** 年齡選擇 */
+function bindAgeButtons() {
+  document.querySelectorAll('.age-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.age-btn').forEach(b => b.classList.remove('sel'));
+      btn.classList.add('sel');
+      gameState.player.age      = parseInt(btn.dataset.age);
+      gameState.player.startAge = parseInt(btn.dataset.age);
+    });
+  });
+}
+
+/** 出身三層選擇（每個 .origin-grid 內互斥） */
+function bindOriginTags() {
+  document.querySelectorAll('.origin-grid').forEach(grid => {
+    grid.querySelectorAll('.origin-tag').forEach(tag => {
+      tag.addEventListener('click', () => {
+        grid.querySelectorAll('.origin-tag').forEach(t => t.classList.remove('sel'));
+        tag.classList.add('sel');
+        // 根據 data-field 寫入 gameState
+        const field = tag.dataset.field;   // race / background / encounter
+        const value = tag.dataset.value;
+        if (field && value) gameState.player.origin[field] = value;
+      });
+    });
+  });
+}
+
+/** API 設定即時寫入 */
+function bindApiInputs() {
+  const providerSel = document.getElementById('api-provider');
+  const keyInput    = document.getElementById('api-key');
+  if (providerSel) providerSel.addEventListener('change', () => {
+    gameState.api.provider = providerSel.value;
+  });
+  if (keyInput) keyInput.addEventListener('input', () => {
+    gameState.api.key = keyInput.value.trim();
+  });
+}
+
+/** 名字輸入即時寫入 */
+function bindNameInput() {
+  const nameInput = document.getElementById('player-name');
+  if (nameInput) nameInput.addEventListener('input', () => {
+    gameState.player.name = nameInput.value.trim() || '無名俠客';
+  });
+}
+
+// ── 開局：踏入江湖按鈕 ───────────────────
+
+function bindStartButton() {
+  const btn = document.getElementById('btn-start');
+  if (!btn) return;
+  btn.addEventListener('click', () => {
+    // 驗證必填
+    const errs = [];
+    if (!gameState.player.origin.race)       errs.push('請選擇民族');
+    if (!gameState.player.origin.background) errs.push('請選擇成長背景');
+    if (!gameState.player.origin.encounter)  errs.push('請選擇關鍵遭遇');
+    if (errs.length > 0) {
+      showToast(errs.join('、'), 'warn');
+      return;
+    }
+    initPlayer();     // 初始化玩家數值
+    showGameScreen(); // 切換畫面
+  });
+}
+
+// ── 初始化玩家數值 ────────────────────────
+
+/** 根據出身背景設定初始屬性與武功 */
+function initPlayer() {
+  const bg = gameState.player.origin.background;
+
+  // 初始屬性（全部從10開始，出身微調）
+  const attrMap = {
+    '江湖門派子弟': { wuxue:12, shenfa:11 },
+    '市井平民':     { xinjing:11, wuxing:11 },
+    '官宦之後':     { shengwang:10, xinjing:12 },
+    '寺廟棄嬰':     { gengu:11, xinjing:12 },
+  };
+  const bonus = attrMap[bg] || {};
+  Object.entries(bonus).forEach(([k,v]) => { gameState.attrs[k] = v; });
+
+  // 初始武功
+  const moveMap = {
+    '江湖門派子弟': { name:'門派基礎劍法', direction:'輕靈身法', grade:'普通', damageDice:'1d6', neilicost:0, effects:[], penalty:null },
+    '市井平民':     { name:'街頭拳法',     direction:'剛猛外功', grade:'普通', damageDice:'1d6', neilicost:0, effects:[], penalty:null },
+    '官宦之後':     { name:'軍中刀法',     direction:'剛猛外功', grade:'普通', damageDice:'1d6', neilicost:0, effects:[], penalty:null },
+    '寺廟棄嬰':     { name:'基礎羅漢拳',  direction:'剛猛外功', grade:'普通', damageDice:'1d6', neilicost:0, effects:[], penalty:null },
+  };
+  if (moveMap[bg]) gameState.moves.push(moveMap[bg]);
+
+  // 初始道具
+  gameState.inventory = [
+    { id:'item_001', name:'療傷藥', type:'藥材', desc:'恢復 20 氣血', qty:2, price:30 },
+  ];
+
+  // 機緣得秘笈：多一份殘破秘笈
+  if (gameState.player.origin.encounter === '機緣得秘笈') {
+    gameState.secretManuals.push({ name:'殘破秘笈', grade:'上乘?', readable:false });
+    gameState.inventory.push({ id:'item_002', name:'殘破秘笈', type:'秘笈', desc:'內容模糊，無法辨識', qty:1, price:0 });
+  }
+
+  // 初始銀兩（依背景）
+  const silverMap = { '官宦之後':150, '江湖門派子弟':80, '市井平民':50, '寺廟棄嬰':30 };
+  gameState.status.silver = silverMap[bg] || 50;
+
+  // 初始勢力好感（依種族）
+  const raceBonus = {
+    '大宋漢人': { dasong:10 },
+    '契丹人':   { daliao:10 },
+    '大理人':   { xiaoyao:5 },
+    '西域人':   {},
+  };
+  const rb = raceBonus[gameState.player.origin.race] || {};
+  Object.entries(rb).forEach(([k,v]) => { gameState.factions[k] += v; });
+
+  // 第一筆歷史
+  gameState.history.push({
+    turn:1, season:1, year:1090,
+    summary:`${gameState.player.name} 踏入江湖，開始了這段命運旅途。`,
+    important:true,
+  });
+
+  updateDerived(gameState);
+
+  // 初始化 hp/neili 為滿
+  gameState.status.hp    = gameState.derived.maxHp;
+  gameState.status.neili = gameState.derived.maxNeili;
+}
+
+// ── 畫面切換 ─────────────────────────────
+
+function showGameScreen() {
+  document.getElementById('screen-setup').classList.remove('active');
+  document.getElementById('screen-game').classList.add('active');
+  render(gameState);
+  // 開場：加載初始故事（Demo 模式或 AI 模式）
+  loadOpeningStory();
+}
+
+function showSetupScreen() {
+  document.getElementById('screen-game').classList.remove('active');
+  document.getElementById('screen-setup').classList.add('active');
+}
+
+// ── 右側 Tab 切換 ─────────────────────────
+
+function switchTab(name) {
+  const tabs = ['inv','npc','clue','log'];
+  const allBtns = document.querySelectorAll('.tab-btn');
+  tabs.forEach((t, i) => {
+    if (allBtns[i]) allBtns[i].classList.toggle('active', t === name);
+    const content = document.getElementById('tab-' + t);
+    if (content)    content.classList.toggle('active', t === name);
+  });
+}
+
+
+// ── 選項點擊 ──────────────────────────────
+
+/** 自由輸入送出 */
+function bindFreeInput() {
+  const input  = document.getElementById('free-input');
+  const sendBtn = document.getElementById('send-btn');
+  if (!input || !sendBtn) return;
+
+  const submit = () => {
+    const text = input.value.trim();
+    if (!text) return;
+    input.value = '';
+    lockChoices();
+    submitAction(text);
+  };
+  sendBtn.addEventListener('click', submit);
+  input.addEventListener('keydown', e => {
+    if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); submit(); }
+  });
+}
+
+/** 鎖定所有選項（送出後防止重複點擊）*/
+function lockChoices() {
+  document.querySelectorAll('.choice-btn').forEach(b => {
+    b.disabled = true;
+    b.style.opacity = '0.4';
+  });
+  const sendBtn = document.getElementById('send-btn');
+  if (sendBtn) sendBtn.disabled = true;
+}
+
+/** 解鎖選項（AI 回傳後呼叫）*/
+function unlockChoices() {
+  document.querySelectorAll('.choice-btn').forEach(b => {
+    b.disabled = false;
+    b.style.opacity = '';
+  });
+  const sendBtn = document.getElementById('send-btn');
+  if (sendBtn) sendBtn.disabled = false;
+}
+
+// ── 故事文本渲染 ──────────────────────────
+
+/**
+ * 把新的故事段落與選項渲染到中欄
+ * @param {object} data  AI 回傳解析後的物件（格式見模組6）
+ */
+function renderStoryBlock(data) {
+  const storyScroll = document.getElementById('story-scroll');
+  if (!storyScroll) return;
+
+  // 故事文本
+  const textDiv = document.createElement('div');
+  textDiv.className = 'story-text';
+  textDiv.textContent = data.story || '';
+  storyScroll.appendChild(textDiv);
+
+  // 判定結果（若有）
+  if (data.roll) {
+    const rollDiv = document.createElement('div');
+    rollDiv.className = 'roll-result';
+    rollDiv.innerHTML = `
+      <span class="roll-dice">🎲 2d10</span>
+      <span>${data.roll.label || '判定'}</span>
+      <span>擲出 <strong>${data.roll.total}</strong> vs DC ${data.roll.dc}</span>
+      <span class="${data.roll.success ? 'roll-success' : 'roll-fail'}">
+        ${data.roll.success ? '✓ 成功' : '✗ 失敗'}${data.roll.critical ? '（暴擊！）' : data.roll.fumble ? '（大失敗！）' : ''}
+      </span>
+    `;
+    storyScroll.appendChild(rollDiv);
+  }
+
+  // 自動捲到底
+  storyScroll.scrollTop = storyScroll.scrollHeight;
+
+  // 渲染選項
+  renderChoices(data.choices || []);
+
+  // 更新右側各 Tab
+  render(gameState);
+}
+
+/** 把新選項列表渲染到選項區 */
+let _currentChoices = [];
+
+function renderChoices(choices) {
+  _currentChoices = choices || [];
+  const grid = document.getElementById('choices-grid');
+  if (!grid) return;
+  const nums = ['①','②','③','④','⑤'];
+  grid.innerHTML = _currentChoices.map((c, i) => {
+    const dcBadge = c.dc ? `<span class="check-badge">${c.attr || ''} DC${c.dc}</span>` : '';
+    return `<button class="choice-btn" onclick="onChoiceClick(${i})">
+      <span class="cn">${nums[i] || (i+1)}</span>
+      ${c.text}
+      ${dcBadge}
+    </button>`;
+  }).join('');
+}
+
+function onChoiceClick(index) {
+  const c = _currentChoices[index];
+  if (!c) return;
+  lockChoices();
+  submitAction(c.text);
+}
+
+// ── 商店 ──────────────────────────────────
+
+function openShop(shopData) {
+  // shopData 由 AI 傳入，或使用預設測試資料
+  renderShopItems(shopData || defaultShopItems());
+  document.getElementById('overlay-shop').classList.add('active');
+}
+function closeShop() {
+  document.getElementById('overlay-shop').classList.remove('active');
+}
+function shopCat(btn) {
+  document.querySelectorAll('.shop-cat-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+}
+
+/** 預設商品（測試用） */
+function defaultShopItems() {
+  return [
+    { icon:'💊', name:'療傷藥',   grade:'普通', desc:'恢復 20 氣血',  tags:['藥材'],         price:30,  sellPrice:15 },
+    { icon:'💊', name:'大還丹',   grade:'上乘', desc:'恢復全部氣血',  tags:['藥材','珍貴'],   price:200, sellPrice:80 },
+    { icon:'🗡️', name:'精鋼短刀', grade:'普通', desc:'暗器，傷害 1d6',tags:['武器','暗器'],   price:38,  sellPrice:15 },
+  ];
+}
+function renderShopItems(items) {
+  const container = document.getElementById('shop-items');
+  if (!container) return;
+  container.innerHTML = items.map(item => {
+    const buyPrice  = calcShopPrice(item.price, gameState);
+    const sellPrice = calcSellPrice(item.price, gameState);
+    const locked    = buyPrice === null;
+    return `
+    <div class="shop-item ${locked ? 'shop-item-locked' : ''}" ${locked ? '' : `onclick="buyItem(${JSON.stringify(item)})"`}>
+      <span class="shop-item-icon">${item.icon || '📦'}</span>
+      <div class="shop-item-info">
+        <div class="shop-item-name">${item.name} <span class="inv-grade ${gradeClass(item.grade || '普通')}">${item.grade || ''}</span></div>
+        <div class="shop-item-desc">${item.desc || ''}</div>
+        <div class="shop-item-tags">${(item.tags||[]).map(t=>`<span class="shop-tag">${t}</span>`).join('')}</div>
+      </div>
+      <div class="shop-item-price">
+        <div class="shop-price-buy">${locked ? '拒絕交易' : buyPrice + ' 兩'}</div>
+        <div class="shop-price-sell">賣出 ${sellPrice} 兩</div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+/** 購買物品 */
+function buyItem(item) {
+  const price = calcShopPrice(item.price, gameState);
+  if (price === null) { showToast('對方拒絕與你交易', 'warn'); return; }
+  if (gameState.status.silver < price) { showToast('銀兩不足', 'warn'); return; }
+  gameState.status.silver -= price;
+  // 加入背包
+  const exist = gameState.inventory.find(i => i.name === item.name);
+  if (exist) { exist.qty = (exist.qty || 1) + 1; }
+  else {
+    gameState.inventory.push({
+      id: 'item_' + Date.now(),
+      name: item.name, type: item.tags?.[0] || '雜貨',
+      desc: item.desc, qty: 1, price: item.price,
+    });
+  }
+  showToast(`購得「${item.name}」，花費 ${price} 兩`);
+  render(gameState);
+  renderShopItems(defaultShopItems());
+}
+
+// ── NPC 詳情彈窗（stub）────────────────────
+
+function openNpcDetail(npcId) {
+  const npc = gameState.npcs.find(n => n.id === npcId);
+  if (!npc) return;
+  // TODO：模組5 Demo / 模組6 完整實作
+  showToast(`${npc.name}：好感 ${npc.relationship} · 忠誠 ${npc.loyalty ?? '—'}`);
+}
+
+// ── 存讀檔 ────────────────────────────────
+
+function saveGame() {
+  const json = JSON.stringify(gameState, null, 2);
+  const blob = new Blob([json], { type:'application/json' });
+  const url  = URL.createObjectURL(blob);
+  const a    = document.createElement('a');
+  a.href = url;
+  a.download = `tianlong_save_${Date.now()}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+  showToast('存檔成功');
+}
+
+function loadGame() {
+  const input = document.createElement('input');
+  input.type = 'file';
+  input.accept = '.json';
+  input.addEventListener('change', e => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = ev => {
+      try {
+        const loaded = JSON.parse(ev.target.result);
+        Object.assign(gameState, loaded);
+        updateDerived(gameState);
+        showGameScreen();
+        showToast('讀檔成功');
+      } catch {
+        showToast('讀檔失敗：格式錯誤', 'warn');
+      }
+    };
+    reader.readAsText(file);
+  });
+  input.click();
+}
+
+// ── Toast 提示 ────────────────────────────
+
+function showToast(msg, type = 'info') {
+  let toast = document.getElementById('toast');
+  if (!toast) {
+    toast = document.createElement('div');
+    toast.id = 'toast';
+    toast.style.cssText = `
+      position:fixed; bottom:60px; left:50%; transform:translateX(-50%);
+      background:rgba(10,8,5,0.95); border:1px solid var(--border-hi);
+      color:var(--text); font-size:0.82rem; padding:8px 18px;
+      border-radius:3px; z-index:200; pointer-events:none;
+      transition:opacity 0.3s; white-space:nowrap;
+    `;
+    document.body.appendChild(toast);
+  }
+  toast.textContent = msg;
+  toast.style.borderColor = type === 'warn' ? 'var(--red)' : 'var(--border-hi)';
+  toast.style.opacity = '1';
+  clearTimeout(toast._timer);
+  toast._timer = setTimeout(() => { toast.style.opacity = '0'; }, 2200);
+}
+
+// ── 初始化所有事件綁定（頁面載入後呼叫）──
+
+function initEvents() {
+  bindAgeButtons();
+  bindOriginTags();
+  bindApiInputs();
+  bindNameInput();
+  bindStartButton();
+  bindFreeInput();
+}
+
+// === 模組5 Demo 模式 ===
+// ════════════════════════════════════════
+// 天龍江湖 — 模組 5：Demo 模式
+// 依賴：模組1-4
+// 不呼叫任何 AI，用預設劇本測試完整流程
+// ════════════════════════════════════════
+
+// ── Demo 旗標 ─────────────────────────────
+
+let DEMO_MODE = true;   // true = 不呼叫 AI，用預設劇本
+let DEMO_STEP = 0;      // 當前劇本步驟
+
+// ── 主要入口：提交行動 ────────────────────
+// 模組4 的 submitAction() 呼叫這裡
+// 模組6 接上 AI 後會覆寫這個函數
+
+async function submitAction(actionText) {
+  if (DEMO_MODE || !gameState.api.key) {
+    runDemoStep(actionText);
+  } else {
+    await callAI(actionText, gameState);
+  }
+}
+
+// ── 開場故事入口 ──────────────────────────
+// 模組4 的 loadOpeningStory() 呼叫這裡
+
+function loadOpeningStory() {
+  DEMO_STEP = 0;
+  const opening = DEMO_SCRIPT[0];
+  renderStoryBlock(opening);
+}
+
+// ── Demo 劇本執行 ─────────────────────────
+
+function runDemoStep(actionText) {
+  // 顯示玩家行動
+  appendPlayerAction(actionText);
+
+  // 推進回合
+  advanceTurns(gameState, 1);
+
+  // 找下一步劇本
+  DEMO_STEP = Math.min(DEMO_STEP + 1, DEMO_SCRIPT.length - 1);
+  const next = DEMO_SCRIPT[DEMO_STEP];
+
+  // 套用狀態變化
+  if (next.stateChanges) applyStateChanges(next.stateChanges);
+
+  // 短暫延遲後顯示（模擬 AI 思考感）
+  showThinking();
+  setTimeout(() => {
+    hideThinking();
+    renderStoryBlock(next);
+    unlockChoices();
+    // 寫入歷史
+    gameState.history.push({
+      turn: gameState.world.turn,
+      season: gameState.world.season,
+      year: gameState.world.year,
+      summary: actionText,
+      important: next.important || false,
+    });
+    render(gameState);
+  }, 800);
+}
+
+// ── 玩家行動顯示 ──────────────────────────
+
+function appendPlayerAction(text) {
+  const scroll = document.getElementById('story-scroll');
+  if (!scroll) return;
+  const div = document.createElement('div');
+  div.style.cssText = 'margin:10px 0; padding:8px 14px; background:rgba(200,140,40,0.06); border-left:2px solid var(--gold-dim); font-size:0.82rem; color:var(--text-dim);';
+  div.textContent = '▶ ' + text;
+  scroll.appendChild(div);
+  scroll.scrollTop = scroll.scrollHeight;
+}
+
+// ── 思考動畫 ──────────────────────────────
+
+function showThinking() {
+  const scroll = document.getElementById('story-scroll');
+  if (!scroll) return;
+  const div = document.createElement('div');
+  div.id = 'thinking-indicator';
+  div.style.cssText = 'padding:12px 0; color:var(--text-ghost); font-size:0.8rem; letter-spacing:0.1em;';
+  div.textContent = '…';
+  scroll.appendChild(div);
+  scroll.scrollTop = scroll.scrollHeight;
+
+  // 動畫
+  let dots = 0;
+  div._timer = setInterval(() => {
+    dots = (dots + 1) % 4;
+    div.textContent = '…'.slice(0, dots + 1) || '…';
+  }, 300);
+}
+
+function hideThinking() {
+  const el = document.getElementById('thinking-indicator');
+  if (el) { clearInterval(el._timer); el.remove(); }
+}
+
+// ── 狀態變化套用 ──────────────────────────
+
+/**
+ * 套用劇本指定的狀態變化到 gameState
+ * @param {object} changes
+ */
+function applyStateChanges(changes) {
+  if (!changes) return;
+
+  // 屬性變化
+  if (changes.attrs) {
+    Object.entries(changes.attrs).forEach(([k, v]) => {
+      if (gameState.attrs[k] !== undefined) gameState.attrs[k] += v;
+    });
+  }
+  // 狀態變化
+  if (changes.status) {
+    Object.entries(changes.status).forEach(([k, v]) => {
+      if (typeof v === 'number') gameState.status[k] += v;
+      else gameState.status[k] = v;
+    });
+  }
+  // 勢力好感
+  if (changes.factions) {
+    Object.entries(changes.factions).forEach(([k, v]) => {
+      changeFaction(gameState, k, v);
+    });
+  }
+  // 新增武功
+  if (changes.addMove) {
+    gameState.moves.push(changes.addMove);
+  }
+  // 新增線索
+  if (changes.addClue) {
+    gameState.clues.push({ id:'clue_'+Date.now(), resolved:false, ...changes.addClue });
+  }
+  // 新增 NPC
+  if (changes.addNpc) {
+    gameState.npcs.push(changes.addNpc);
+  }
+  // 業障
+  if (changes.karma !== undefined) {
+    changes.karma > 0 ? addKarma(gameState, changes.karma) : reduceKarma(gameState, -changes.karma);
+  }
+  // 心魔
+  if (changes.demon !== undefined) {
+    gameState.status.demon = changes.demon;
+    if (changes.demon === 1) gameState.status.demonTurns = 3;
+  }
+
+  updateDerived(gameState);
+}
+
+// ── Demo 劇本 ─────────────────────────────
+// 格式：{ story, roll(可選), choices, stateChanges(可選), important(可選) }
+
+const DEMO_SCRIPT = [
+
+  // 步驟 0：開場
+  {
+    story:
+      '宋元祐五年，春。' +
+      '汴京城東，晨霧還未散去。你背著那份來歷不明的殘破秘笈，混入了熙攘的人群之中。' +
+      '江湖，從今日起，與你有關了。' +
+      '就在你思索落腳之處，一陣喧嚷從前方巷弄傳來——一個衣衫襤褸的老乞丐，被三名惡漢團團圍住，口中喝道：「老頭，把那枚玉佩交出來！」',
+    choices: [
+      { text: '上前出手相助', dc: 12, attr: '武學' },
+      { text: '躲在人群中觀察', },
+      { text: '繞道而行，不管閒事', },
+      { text: '高聲喝止，憑聲勢嚇退惡漢', dc: 10, attr: '聲望' },
+      { text: '悄悄靠近，準備出其不意', dc: 8, attr: '身法' },
+    ],
+    important: true,
+  },
+
+  // 步驟 1：處理衝突後（正義路線）
+  {
+    story:
+      '你出手相助，三名惡漢見你身手不俗，對視一眼後落荒而逃。' +
+      '老乞丐拍了拍衣上塵土，抬頭打量你，渾濁的眼睛裡閃過一絲異彩。' +
+      '「年輕人，不錯。」他從懷中摸出半塊餅，往嘴裡塞，含糊道，「你是哪個門派的？」',
+    roll: { label: '武學判定', total: 14, dc: 12, success: true, critical: false, fumble: false },
+    stateChanges: {
+      status:   { hp: -5 },
+      factions: { gaibang: 8 },
+      addClue: { title: '神秘老乞丐', desc: '此老乞丐身份可疑，衣著破爛卻氣度不凡，腰間玉佩隱約帶有丐幫標記。' },
+      addNpc: {
+        id: 'npc_001', name: '神秘老乞丐', type: '知己',
+        age: 65, realm: '一流', relationship: 30, loyalty: 0,
+        alive: true, faction: '丐幫', location: '汴京城東',
+        lastSeenTurn: 2, status: '行蹤不定',
+      },
+    },
+    choices: [
+      { text: '如實說明自己的出身' },
+      { text: '謙虛說自己不過是個過路人' },
+      { text: '反問他是何人' },
+      { text: '詢問他那枚玉佩的來歷', dc: 14, attr: '心境' },
+      { text: '表示想在汴京尋一位師傅' },
+    ],
+    important: true,
+  },
+
+  // 步驟 2：老乞丐有所意動
+  {
+    story:
+      '老乞丐聽罷，哈哈一笑，站起身來，身形竟然筆直如松。' +
+      '「師傅？」他意味深長地看著你，「你可知道，這汴京城裡，真正的高人，從不坐在師傅的位子上。」' +
+      '他側身，往深巷走去，臨走前隨口扔下一句：「後日午時，城南醉仙樓。若你當真有緣，老夫自然會再見你。」' +
+      '身影轉瞬消失在晨霧中，只留下地上那半塊啃剩的餅。',
+    stateChanges: {
+      addClue: { title: '醉仙樓之約', desc: '神秘老乞丐約你後日午時在城南醉仙樓相見，此人來歷成謎。' },
+    },
+    choices: [
+      { text: '立刻前往城南醉仙樓等候' },
+      { text: '先在城中打探此人身份', dc: 12, attr: '聲望' },
+      { text: '趁機在汴京找尋其他機緣' },
+      { text: '先找客棧落腳，整理行裝' },
+      { text: '翻看那份殘破秘笈，嘗試辨識內容', dc: 14, attr: '悟性' },
+    ],
+  },
+
+  // 步驟 3：辨識秘笈 / 打探消息
+  {
+    story:
+      '你在客棧落腳後，取出那份殘破秘笈細細翻看。' +
+      '大部分字跡已模糊難辨，但有幾行字隱約可讀：' +
+      '「……以意導氣，氣隨意走，意到勁到……」' +
+      '「……此功入門雖易，大成卻難，需心境清明……」' +
+      '你隱約感覺，這份秘笈記載的，是一門以心境為根基的奇詭內功。只是殘頁太多，根本無法完整習練。',
+    roll: { label: '悟性判定', total: 13, dc: 14, success: false, critical: false, fumble: false },
+    stateChanges: {
+      addClue: { title: '殘破秘笈的線索', desc: '秘笈似乎記載著一門奇詭內功，以心境為根基。殘頁太多，需找人補全。' },
+      attrs: { wuxing: 1 },
+    },
+    choices: [
+      { text: '後日按約前往醉仙樓' },
+      { text: '在汴京四處打聽此功法的來源', dc: 12, attr: '聲望' },
+      { text: '去丐幫分舵，憑剛才的情義打聽消息' },
+      { text: '去少林寺，請僧人幫忙辨識秘笈', dc: 14, attr: '聲望' },
+      { text: '繼續閉門苦讀，再嘗試理解秘笈', dc: 16, attr: '悟性' },
+    ],
+    important: true,
+  },
+
+  // 步驟 4：後續（循環用）
+  {
+    story:
+      '汴京的故事，才剛剛開始。' +
+      '（Demo 模式：以上為示範劇本，接上 AI API 後將由 AI 動態生成無限故事。）',
+    stateChanges: {},
+    choices: [
+      { text: '繼續探索汴京' },
+      { text: '前往城南醉仙樓' },
+      { text: '去丐幫分舵' },
+      { text: '嘗試突破境界', dc: 10, attr: '心境' },
+      { text: '查看背包整理行裝' },
+    ],
+  },
+];
+
+</script>  
+
+<script> 
+// ══════════════════════════════════════════
+// 模組 6：AI 接口
+// ══════════════════════════════════════════
+
+// ── 6.1 API 端點設定 ──
+const API_ENDPOINTS = {
+  deepseek: 'https://dpapi.cn/v1/chat/completions',
+  silra:    'https://api.silra.cn/v1/chat/completions',
+  openai:   'https://api.openai.com/v1/chat/completions'
+};
+
+const API_MODELS = {
+  deepseek: 'deepseek-chat',
+  silra:    'deepseek-v3',     // ← 改成這個
+  openai:   'gpt-4o-mini'
+};
+
+// ── 6.2 System Prompt 生成器 ──
+function buildSystemPrompt(gs) {
+  const karmaInfo = getKarmaInfo(gs.status.karma);
+  const factionStr = Object.entries(gs.factions)
+    .map(([k,v]) => `${k}:${v}`).join('、');
+  
+  // 安全獲取武功清單
+  const moveNames = (gs.moves && gs.moves.length > 0) 
+    ? gs.moves.map(m => m.name).join('、') 
+    : "無";
+
+  return `你是《天龍江湖》的主持人(GM)。
+【嚴格規則】：
+1. 必須嚴格輸出繁體中文，嚴禁簡體字。
+2. 僅輸出合法的 JSON，嚴禁任何 markdown 格式(如 \`\`\`json)。
+3. 玩家目前僅學會這些武功：[${moveNames}]。若選項涉及武功，嚴格限制從此列表中選擇，禁止幻覺。
+4. 判定規則：所有DC判定必須精確計算。公式：2d10 + 屬性修正 + 境界加值 vs DC。若 total >= dc 則 success 為 true。
+5. 狀態變化(stateChanges)必須合理，數值只能填整數，禁止給予玩家 undefined 或 null 的物件。
+
+【當前狀態】：
+姓名:${gs.player.name} 年齡:${gs.player.age}歲 境界:${gs.status.realm}
+屬性:根骨${gs.attrs.gengu}, 內力${gs.attrs.neili}, 武學${gs.attrs.wuxue}, 身法${gs.attrs.shenfa}, 心境${gs.attrs.xinjing}
+
+【輸出格式】：
+{
+  "story": "敘述內容(繁體中文)",
+  "roll": {"attr":"屬性名稱","dc":數值,"d1":1-10,"d2":1-10,"total":結果,"success":true/false,"desc":"結果描述"},
+  "choices": [{"text":"選項名","attr":null,"dc":null}, ... (5個選項)],
+  "stateChanges": {
+  "hp": 0, "neili": 0, "silver": 0, "karma": 0,
+  "addMove": {"name":"武功名","direction":"剛猛外功/奇詭內功/輕靈身法","grade":"普通/上乘/高級/絕世/傳說","damageDice":"1d6","neilicost":0},
+  "addItem": {"name":"道具名","type":"weapon/medicine/misc","desc":"描述","qty":1,"price":0}
+}`;
+}
+
+// ── 6.3 對話歷史管理 ──
+let conversationHistory = [];
+const MAX_HISTORY = 12; // 保留最近 12 條（6輪對話）
+
+function trimHistory() {
+  if (conversationHistory.length > MAX_HISTORY) {
+    conversationHistory = conversationHistory.slice(-MAX_HISTORY);
+  }
+}
+
+// ── 6.4 呼叫 AI ──
+async function callAI(userMessage, gs) {
+  const provider = gs.api.provider || 'deepseek';
+  const key      = gs.api.key;
+  const url      = API_ENDPOINTS[provider] || API_ENDPOINTS.deepseek;
+  const model    = API_MODELS[provider]    || 'deepseek-chat';
+
+  if (!key) {
+    // Demo 模式
+    return getDemoResponse(userMessage, gs);
+  }
+
+  conversationHistory.push({ role: 'user', content: userMessage });
+  trimHistory();
+
+  const messages = [
+    { role: 'system', content: buildSystemPrompt(gs) },
+    ...conversationHistory
+  ];
+
+  try {
+    const res = await fetch(url, {
+      method: 'POST',
+      headers: {
+        'Content-Type':  'application/json',
+        'Authorization': `Bearer ${key}`
+      },
+      body: JSON.stringify({
+        model,
+        messages,
+        temperature:   0.85,
+        max_tokens:    1200,
+        response_format: { type: 'json_object' }
+      })
+    });
+
+    if (!res.ok) {
+      const err = await res.text();
+      throw new Error(`API 錯誤 ${res.status}: ${err}`);
+    }
+
+    const data    = await res.json();
+    const content = data.choices?.[0]?.message?.content;
+    if (!content) throw new Error('API 回傳空內容');
+    // 清除 AI 回傳的 markdown 代碼框
+    let cleaned = content.trim();
+    if (cleaned.startsWith('```')) {
+      cleaned = cleaned.replace(/^```[a-z]*\n?/, '').replace(/```$/, '').trim();
+    }
+    const parsed = JSON.parse(cleaned);
+
+    conversationHistory.push({ role: 'assistant', content });
+    trimHistory();
+    return parsed;
+
+  } catch (e) {
+    console.error('AI 呼叫失敗:', e);
+    throw e;
+  }
+}
+
+// ── 6.5 解析並套用 stateChanges ──
+function applyStateChanges(changes, gs) {
+  if (!changes) return;
+
+  // 1. 檢查武功是否非法
+  if (changes.addMove) {
+  const m = changes.addMove;
+  // 必須有 name，其餘缺失的欄位補預設值
+  if (!m.name) {
+    changes.addMove = null;
+  } else {
+    changes.addMove = {
+      name:      m.name      || '未知武功',
+      direction: m.direction || '剛猛外功',
+      grade:     m.grade     || '普通',
+      damageDice:m.damageDice|| '1d6',
+      neilicost: m.neilicost || 0,
+      effects:   m.effects   || [],
+      penalty:   m.penalty   || null
+    };
+  }
+}
+
+  // 2. 死亡檢查
+  if (changes.hp) {
+    gs.status.hp = Math.min(gs.derived.maxHp, gs.status.hp + changes.hp);
+    if (gs.status.hp <= 0) {
+      alert("你已氣絕身亡，江湖路盡。");
+      location.reload();
+      return;
+    }
+  }
+  if (changes.hp)     gs.status.hp     = Math.max(0, Math.min(gs.derived.maxHp,    gs.status.hp     + changes.hp));
+  if (changes.neili)  gs.status.neili  = Math.max(0, Math.min(gs.derived.maxNeili, gs.status.neili  + changes.neili));
+  if (changes.silver) gs.status.silver = Math.max(0, gs.status.silver + changes.silver);
+  if (changes.karma)  changes.karma > 0 ? addKarma(gs, changes.karma) : reduceKarma(gs, -changes.karma);
+
+  if (changes.factions) {
+    Object.entries(changes.factions).forEach(([k, v]) => {
+      if (v !== 0) changeFaction(gs, k, v);
+    });
+  }
+
+  if (changes.location) gs.world.location = changes.location;
+
+  if (changes.addMove && gs.moves.length < gs.derived.moveSlots) {
+    gs.moves.push(changes.addMove);
+  }
+
+  // ── 新增/合併道具邏輯 ──
+  if (changes.addItem) {
+    const it = changes.addItem;
+
+    // 1. 檢查白名單 (只允許白名單內的物品，或者名稱含「秘笈」的)
+    if (!ITEM_WHITELIST[it.name] && !it.name.includes("秘笈")) {
+      console.warn("攔截到未授權道具:", it.name);
+      // 若不符合白名單，直接跳過這項，不執行後續加入動作
+    } else {
+      // 2. 數據正規化：強制補足預設值，防止 undefined
+      const validItem = {
+        id:    it.id    || `item_${Date.now()}`,
+        name:  it.name  || '未知道具',
+        type:  ITEM_WHITELIST[it.name]?.type || it.type || 'misc',
+        desc:  ITEM_WHITELIST[it.name]?.desc || it.desc || '',
+        qty:   it.qty   || 1,
+        price: it.price || 0
+      };
+
+      // 3. 執行加入或合併
+      const existing = gs.inventory.find(i => i.name === validItem.name);
+      if (existing) {
+        existing.qty = (existing.qty || 1) + (validItem.qty || 1);
+      } else {
+        gs.inventory.push(validItem);
+      }
+    }
+  }
+
+  if (changes.addNpc) {
+    if (!gs.npcs.find(n => n.name === changes.addNpc.name)) {
+      gs.npcs.push({ id: `npc_${Date.now()}`, ...changes.addNpc });
+    }
+  }
+
+  if (changes.addClue) {
+    gs.clues.push({ id: `clue_${Date.now()}`, ...changes.addClue, turn: gs.world.turn, resolved: false });
+  }
+
+  updateDerived(gs);
+}
+
+// ── 6.6 渲染骰子結果 ──
+function renderRollResult(roll) {
+  if (!roll) return '';
+  const cls    = roll.success ? 'roll-success' : 'roll-fail';
+  const result = roll.success
+    ? (roll.critical ? '⚡ 會心一擊！' : '✓ 成功')
+    : (roll.fumble   ? '💀 大失敗！'  : '✗ 失敗');
+  return `<div class="roll-result">
+    <span class="roll-dice">🎲 ${roll.d1} + ${roll.d2}</span>
+    <span>${roll.attr} 判定：${roll.total} vs DC${roll.dc}</span>
+    <span class="${cls}">${result}</span>
+    <span style="color:var(--text-ghost)">${roll.desc || ''}</span>
+  </div>`;
+}
+
+// ── 6.7 主流程：提交行動 ──
+async function submitAction(actionText) {
+  const gs = gameState;
+  advanceTurns(gs, 1);
+
+  // 顯示「思考中」動畫
+  const scroll = document.getElementById('story-scroll');
+  const thinkDiv = document.createElement('div');
+  thinkDiv.className = 'story-text';
+  thinkDiv.id = 'thinking-indicator';
+  thinkDiv.innerHTML = '<span style="color:var(--text-ghost)">…AI 正在思考中…</span>';
+  scroll.appendChild(thinkDiv);
+  scroll.scrollTop = scroll.scrollHeight;
+
+  // 鎖住輸入
+  lockChoices();
+
+  try {
+    const response = await callAI(actionText, gs);
+
+    // 移除思考動畫
+    document.getElementById('thinking-indicator')?.remove();
+
+    // 套用狀態變化
+    applyStateChanges(response.stateChanges, gs);
+
+    // 加入歷史
+    gs.history.push({
+      turn:      gs.world.turn,
+      season:    gs.world.season,
+      year:      gs.world.year,
+      summary:   response.story?.slice(0, 60) + '…',
+      important: false
+    });
+
+    // 渲染故事
+    const block = document.createElement('div');
+    block.innerHTML = `
+      ${renderRollResult(response.roll)}
+      <div class="story-text">${response.story || ''}</div>
+    `;
+    scroll.appendChild(block);
+    scroll.scrollTop = scroll.scrollHeight;
+
+    // 渲染選項
+    renderChoices(response.choices || []);
+
+    // 更新記錄
+    addLog(gs, response.story?.slice(0, 80) + '…', false);
+
+    // 重新渲染所有面板
+    render(gs);
+
+  } catch (e) {
+    document.getElementById('thinking-indicator')?.remove();
+    const errDiv = document.createElement('div');
+    errDiv.className = 'story-text';
+    errDiv.innerHTML = `<span style="color:var(--red-hi)">⚠ AI 連接失敗：${e.message}<br>請檢查 API Key 或切換至 Demo 模式。</span>`;
+    scroll.appendChild(errDiv);
+    scroll.scrollTop = scroll.scrollHeight;
+    unlockChoices();
+  }
+}
+
+// ── 6.8 輔助：鎖定／解鎖選項 ──
+function lockChoices() {
+  document.querySelectorAll('.choice-btn').forEach(b => b.disabled = true);
+  const inp = document.getElementById('free-input');
+  const btn = document.getElementById('send-btn');
+  if (inp) inp.disabled = true;
+  if (btn) btn.disabled = true;
+}
+
+function unlockChoices() {
+  document.querySelectorAll('.choice-btn').forEach(b => b.disabled = false);
+  const inp = document.getElementById('free-input');
+  const btn = document.getElementById('send-btn');
+  if (inp) inp.disabled = false;
+  if (btn) btn.disabled = false;
+}
+
+// ── 6.9 記錄輔助 ──
+function addLog(gs, text, important = false) {
+  gs.history.push({
+    turn: gs.world.turn, season: gs.world.season,
+    year: gs.world.year, summary: text, important
+  });
+}
+
+</script> 
+</body>
+</html>
